@@ -1,5 +1,5 @@
 // =====================================================================
-// Rade Glan - Comptes simulés (US05), QR code (QR02), RGPD (EN2) et bornes (QR01)
+// Rade Glan - Comptes (US05), QR code (QR02), RGPD (EN2), bornes (QR01) et dépôts (QR04)
 // Simule la base de données et l'authentification dans le stockage du
 // navigateur (localStorage). Limite connue : les données restent sur cet
 // ordinateur. En production, ce serait Supabase Auth et des règles RLS.
@@ -193,6 +193,42 @@ const Store = (() => {
     return { prenom: compte.prenom };
   }
 
+  // ---------- QR04 : enregistrement d'un dépôt pesé ----------
+  const CLE_DEPOTS = "radeglan.depots";
+
+  function lireDepots() {
+    try {
+      return JSON.parse(localStorage.getItem(CLE_DEPOTS)) || [];
+    } catch {
+      return [];
+    }
+  }
+
+  // Réservé à une borne activée : un bénévole ne peut pas se créditer lui-même
+  function enregistrerDepot(texte, poidsKg) {
+    const borne = borneActive();
+    if (!borne) throw new Error("Aucune borne n'est activée.");
+    const poids = Math.round(Number(poidsKg) * 10) / 10;
+    if (!(poids > 0 && poids <= 50)) throw new Error("Le poids doit être compris entre 0,1 et 50 kg.");
+    const jeton = lireJeton(texte);
+    const compte = jeton && lireComptes().find((c) => c.jeton === jeton);
+    if (!compte) throw new Error("QR code inconnu ou révoqué.");
+
+    const depots = lireDepots();
+    depots.push({ id: aleatoire(8), benevoleId: compte.id, borneId: borne.id, poidsKg: poids, date: new Date().toISOString() });
+    localStorage.setItem(CLE_DEPOTS, JSON.stringify(depots));
+    const totalKg = depots.filter((d) => d.benevoleId === compte.id).reduce((t, d) => t + d.poidsKg, 0);
+    return { prenom: compte.prenom, poidsKg: poids, totalKg: Math.round(totalKg * 10) / 10 };
+  }
+
+  // Le bénévole connecté ne voit que ses propres dépôts
+  function mesDepots() {
+    const id = localStorage.getItem(CLE_SESSION);
+    const miens = id ? lireDepots().filter((d) => d.benevoleId === id) : [];
+    const totalKg = miens.reduce((t, d) => t + d.poidsKg, 0);
+    return { nombre: miens.length, totalKg: Math.round(totalKg * 10) / 10, depots: miens };
+  }
+
   // ---------- EN2 : droit à l'effacement ----------
   // Supprime le compte et tous ses dépôts, puis ferme la session
   function supprimerMonCompte() {
@@ -210,6 +246,7 @@ const Store = (() => {
 
   return {
     inscrire, connecter, deconnecter, compteCourant, revoquerJeton, supprimerMonCompte,
-    activerBorne, borneActive, desactiverBorne, identifierParJeton
+    activerBorne, borneActive, desactiverBorne, identifierParJeton,
+    enregistrerDepot, mesDepots
   };
 })();

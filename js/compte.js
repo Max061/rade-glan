@@ -92,6 +92,11 @@ document.getElementById("deconnexion").addEventListener("click", () => {
 function remplirMonCompte(compte) {
   document.getElementById("compte-prenom").textContent = compte.prenom;
   document.getElementById("compte-email").textContent = compte.email;
+  // QR04 : total des dépôts crédités par les bornes
+  const { nombre, totalKg } = Store.mesDepots();
+  document.getElementById("compte-depots").textContent = nombre
+    ? `${nombre} dépôt${nombre > 1 ? "s" : ""}, ${totalKg.toLocaleString("fr-FR")} kg`
+    : "Aucun dépôt pour l'instant";
   dessinerQR(compte.jeton);
 }
 
