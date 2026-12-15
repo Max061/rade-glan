@@ -159,6 +159,7 @@
       <div class="tuile"><span id="impact-collectes" class="tuile-valeur"></span><span class="tuile-label">collectes</span></div>
     </div>
     <p id="impact-dernier" class="aide"></p>
+    <p class="aide">Ces chiffres ne sont visibles que par vous. <button type="button" class="lien" data-ouvrir-donnees>Ce que nous faisons de vos données</button></p>
 
     <h3>Mes badges</h3>
     <ul id="impact-badges" class="badges"></ul>
@@ -180,14 +181,16 @@
           <li>votre prénom et votre email ;</li>
           <li>votre mot de passe, uniquement sous forme hachée (illisible) ;</li>
           <li>un jeton aléatoire pour votre QR code, sans nom ni email ;</li>
-          <li>vos dépôts : date, point de dépôt et poids.</li>
+          <li>vos dépôts : date, point de dépôt et poids ;</li>
+          <li>vos inscriptions aux collectes.</li>
         </ul>
       </section>
       <section class="carte-info">
         <h3>Pourquoi</h3>
         <ul>
-          <li>vous identifier aux points de dépôt ;</li>
-          <li>afficher ce que vous avez ramassé ;</li>
+          <li>vous identifier aux points de dépôt : la borne n'affiche que votre prénom ;</li>
+          <li>dire à l'organisateur combien de bénévoles viennent, sans donner leurs noms ;</li>
+          <li>afficher ce que vous avez ramassé et vos badges (« Mon impact ») ;</li>
           <li>fournir à l'association des chiffres globaux, sans nom.</li>
         </ul>
       </section>
@@ -201,9 +204,16 @@
       </section>
     </div>
 
+    <!-- EN2 (correction après la revue du sprint 3) : droit d'accès, télécharger ses données -->
+    <div id="donnees-export" class="carte-info bloc-export" hidden>
+      <h3>Mes données</h3>
+      <p id="donnees-resume"></p>
+      <button id="exporter-donnees" type="button" class="bouton secondaire">Télécharger mes données (JSON)</button>
+    </div>
+
     <div id="donnees-compte" class="zone-danger" hidden>
       <h3>Supprimer mon compte</h3>
-      <p>Votre compte, votre QR code et vos dépôts sont effacés définitivement.</p>
+      <p>Votre compte, votre QR code, vos dépôts et vos inscriptions sont effacés définitivement.</p>
       <button id="supprimer-compte" type="button" class="bouton danger">Supprimer mon compte</button>
     </div>
   </dialog>
