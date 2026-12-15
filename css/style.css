@@ -359,3 +359,98 @@ main {
   width: auto !important;
   margin-top: 3px !important;
 }
+
+/* QR01 : mode borne */
+.formulaire select {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 8px 10px;
+  border: 1px solid #b8c4d0;
+  border-radius: 6px;
+  font: inherit;
+  background: #fff;
+}
+
+.bouton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: background 0.2s, transform 0.1s;
+}
+
+.bouton:active { transform: scale(0.97); }
+.bouton-fichier { cursor: pointer; }
+
+.borne-bandeau {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 32px 12px 0;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: #eef6f1;
+  color: #1b5e3b;
+  font-size: 0.9rem;
+}
+
+.borne-bandeau .lien { margin-left: auto; }
+
+.pastille {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #2e9e5b;
+  box-shadow: 0 0 0 4px rgba(46, 158, 91, 0.2);
+}
+
+.lecteur {
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto 12px;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.lecteur:empty { display: none; }
+
+.saisie-code { margin-top: 12px; font-size: 0.9rem; }
+.saisie-code summary { cursor: pointer; color: var(--ocean); }
+.formulaire.ligne { display: flex; gap: 8px; margin-top: 8px; }
+.formulaire.ligne input { margin-top: 0; }
+
+.borne-message {
+  min-height: 1.4em;
+  margin: 16px 0 0;
+  padding: 0;
+  font-size: 1.05rem;
+}
+
+.borne-message.ok {
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: #eef6f1;
+  color: #1b5e3b;
+  animation: apparition 0.22s ease-out;
+}
+
+.borne-message.erreur {
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: #fff7f6;
+  color: #b42318;
+  animation: apparition 0.22s ease-out;
+}
+
+.code-secours {
+  margin: 0 0 8px;
+  text-align: center;
+  font-size: 0.8rem;
+  color: #555;
+}
+
+.code-secours code {
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+  user-select: all;
+}
