@@ -1,5 +1,5 @@
 // =====================================================================
-// Rade Glan - Interface du compte (US05) et QR code personnel (QR02)
+// Rade Glan - Interface du compte (US05), QR code personnel (QR02) et RGPD (EN2)
 // =====================================================================
 
 const dialogue = document.getElementById("dialogue-compte");
@@ -23,15 +23,23 @@ function ouvrirDialogue() {
 }
 
 // ---------- En-tête : bouton de connexion ou prénom ----------
+const ICONE_COMPTE = '<svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>';
+
 function majEntete() {
   const compte = Store.compteCourant();
   zoneCompte.replaceChildren();
   const bouton = document.createElement("button");
   bouton.type = "button";
   bouton.className = "bouton-entete";
-  bouton.textContent = compte ? `${compte.prenom} · Mon compte` : "Se connecter";
+  bouton.title = compte ? "Mon compte" : "Se connecter";
+  bouton.innerHTML = ICONE_COMPTE;                 // icône fixe, aucune donnée dedans
+  const libelle = document.createElement("span");
+  libelle.className = "libelle";
+  libelle.textContent = compte ? `${compte.prenom} · Mon compte` : "Se connecter";
+  bouton.append(libelle);
   bouton.addEventListener("click", ouvrirDialogue);
   zoneCompte.append(bouton);
+  majDonnees();
 }
 
 // ---------- US05 : formulaires ----------
@@ -62,7 +70,12 @@ brancherFormulaire("form-connexion", (d) =>
   Store.connecter(d.get("email"), d.get("motDePasse")));
 
 brancherFormulaire("form-inscription", (d) =>
-  Store.inscrire({ prenom: d.get("prenom"), email: d.get("email"), motDePasse: d.get("motDePasse") }));
+  Store.inscrire({
+    prenom: d.get("prenom"),
+    email: d.get("email"),
+    motDePasse: d.get("motDePasse"),
+    consentement: d.get("consentement") === "on"
+  }));
 
 dialogue.querySelectorAll("[data-vue]").forEach((lien) =>
   lien.addEventListener("click", () => afficherVue(lien.dataset.vue)));
@@ -121,6 +134,30 @@ document.getElementById("qr-revoquer").addEventListener("click", () => {
   const compte = Store.revoquerJeton();
   dessinerQR(compte.jeton);
   document.getElementById("qr-message").textContent = "Ancien QR code révoqué, voici le nouveau.";
+});
+
+// ---------- EN2 : page « Vos données » et suppression du compte ----------
+const dialogueDonnees = document.getElementById("dialogue-donnees");
+
+function majDonnees() {
+  document.getElementById("donnees-compte").hidden = !Store.compteCourant();
+}
+
+function ouvrirDonnees() {
+  majDonnees();
+  dialogueDonnees.showModal();
+}
+
+document.getElementById("btn-donnees").addEventListener("click", ouvrirDonnees);
+document.querySelectorAll("[data-ouvrir-donnees]").forEach((b) => b.addEventListener("click", ouvrirDonnees));
+document.getElementById("donnees-fermer").addEventListener("click", () => dialogueDonnees.close());
+
+document.getElementById("supprimer-compte").addEventListener("click", () => {
+  const ok = confirm("Supprimer définitivement votre compte, votre QR code et vos dépôts ?");
+  if (!ok) return;
+  Store.supprimerMonCompte();
+  dialogueDonnees.close();
+  majEntete();
 });
 
 majEntete();

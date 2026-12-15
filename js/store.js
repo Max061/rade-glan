@@ -1,5 +1,5 @@
 // =====================================================================
-// Rade Glan - Comptes simulés (US05) et jeton du QR code (QR02)
+// Rade Glan - Comptes simulés (US05), jeton du QR code (QR02) et RGPD (EN2)
 // Simule la base de données et l'authentification dans le stockage du
 // navigateur (localStorage). Limite connue : les données restent sur cet
 // ordinateur. En production, ce serait Supabase Auth et des règles RLS.
@@ -67,7 +67,9 @@ const Store = (() => {
   const nouveauJeton = () => aleatoire(16);
 
   // ---------- US05 : inscription ----------
-  async function inscrire({ prenom, email, motDePasse }) {
+  async function inscrire({ prenom, email, motDePasse, consentement }) {
+    // EN2 : pas de compte sans accord explicite
+    if (consentement !== true) throw new Error("Vous devez accepter l'utilisation de vos données pour créer un compte.");
     prenom = String(prenom || "").trim();
     email = normaliser(email);
     if (prenom.length < 1 || prenom.length > 40) throw new Error("Le prénom doit faire entre 1 et 40 caractères.");
@@ -88,6 +90,7 @@ const Store = (() => {
       sel,
       hachage: await hacher(motDePasse, sel),
       jeton: nouveauJeton(),
+      consentementLe: new Date().toISOString(),
       creeLe: new Date().toISOString()
     };
     comptes.push(compte);
@@ -153,5 +156,20 @@ const Store = (() => {
     return versPublic(compte);
   }
 
-  return { inscrire, connecter, deconnecter, compteCourant, revoquerJeton };
+  // ---------- EN2 : droit à l'effacement ----------
+  // Supprime le compte et tous ses dépôts, puis ferme la session
+  function supprimerMonCompte() {
+    const id = localStorage.getItem(CLE_SESSION);
+    if (!id) throw new Error("Vous n'êtes pas connecté.");
+    ecrireComptes(lireComptes().filter((c) => c.id !== id));
+    try {
+      const depots = JSON.parse(localStorage.getItem("radeglan.depots")) || [];
+      localStorage.setItem("radeglan.depots", JSON.stringify(depots.filter((d) => d.benevoleId !== id)));
+    } catch {
+      localStorage.removeItem("radeglan.depots");
+    }
+    localStorage.removeItem(CLE_SESSION);
+  }
+
+  return { inscrire, connecter, deconnecter, compteCourant, revoquerJeton, supprimerMonCompte };
 })();
