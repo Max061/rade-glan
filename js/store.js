@@ -1,5 +1,5 @@
 // =====================================================================
-// Rade Glan - Comptes simulés (US05)
+// Rade Glan - Comptes simulés (US05) et jeton du QR code (QR02)
 // Simule la base de données et l'authentification dans le stockage du
 // navigateur (localStorage). Limite connue : les données restent sur cet
 // ordinateur. En production, ce serait Supabase Auth et des règles RLS.
@@ -60,8 +60,11 @@ const Store = (() => {
 
   // On ne renvoie jamais le hachage ni le sel à l'interface
   function versPublic(c) {
-    return { id: c.id, prenom: c.prenom, email: c.email, creeLe: c.creeLe };
+    return { id: c.id, prenom: c.prenom, email: c.email, jeton: c.jeton, creeLe: c.creeLe };
   }
+
+  // QR02 : jeton aléatoire de 128 bits, sans aucune donnée personnelle
+  const nouveauJeton = () => aleatoire(16);
 
   // ---------- US05 : inscription ----------
   async function inscrire({ prenom, email, motDePasse }) {
@@ -84,6 +87,7 @@ const Store = (() => {
       email,
       sel,
       hachage: await hacher(motDePasse, sel),
+      jeton: nouveauJeton(),
       creeLe: new Date().toISOString()
     };
     comptes.push(compte);
@@ -128,8 +132,26 @@ const Store = (() => {
     if (!id) return null;
     const comptes = lireComptes();
     const compte = comptes.find((c) => c.id === id);
-    return compte ? versPublic(compte) : null;
+    if (!compte) return null;
+    // Compte créé avant QR02 : on lui attribue un jeton
+    if (!compte.jeton) {
+      compte.jeton = nouveauJeton();
+      ecrireComptes(comptes);
+    }
+    return versPublic(compte);
   }
 
-  return { inscrire, connecter, deconnecter, compteCourant };
+  // ---------- QR02 : révocation ----------
+  // L'ancien jeton est remplacé : un QR code perdu ou volé ne sert plus à rien
+  function revoquerJeton() {
+    const id = localStorage.getItem(CLE_SESSION);
+    const comptes = lireComptes();
+    const compte = comptes.find((c) => c.id === id);
+    if (!compte) throw new Error("Vous n'êtes pas connecté.");
+    compte.jeton = nouveauJeton();
+    ecrireComptes(comptes);
+    return versPublic(compte);
+  }
+
+  return { inscrire, connecter, deconnecter, compteCourant, revoquerJeton };
 })();
