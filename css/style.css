@@ -129,3 +129,112 @@ main {
   font-weight: 600;
   color: var(--marine);
 }
+
+/* US05 : en-tête, boutons et fenêtre du compte */
+.compte-zone { margin-left: auto; }
+
+.bouton-entete {
+  padding: 6px 14px;
+  border: 1px solid var(--sable);
+  border-radius: 999px;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.bouton-entete:hover { background: rgba(255, 255, 255, 0.1); }
+
+.dialogue {
+  width: min(420px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  padding: 20px 24px 24px;
+  border: none;
+  border-top: 4px solid var(--ocean);
+  border-radius: 8px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+}
+
+.dialogue::backdrop { background: rgba(11, 37, 69, 0.5); }
+
+.dialogue h2 {
+  margin: 0 32px 16px 0;
+  font-size: 1.2rem;
+  color: var(--marine);
+}
+
+.dialogue h3 {
+  margin: 20px 0 4px;
+  font-size: 1rem;
+  color: var(--marine);
+}
+
+.formulaire label {
+  display: block;
+  margin-bottom: 12px;
+  font-size: 0.9rem;
+  color: var(--marine);
+}
+
+.formulaire input {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 8px 10px;
+  border: 1px solid #b8c4d0;
+  border-radius: 6px;
+  font: inherit;
+}
+
+.formulaire input:focus {
+  outline: 2px solid var(--ocean);
+  border-color: var(--ocean);
+}
+
+.bouton {
+  padding: 9px 16px;
+  border: none;
+  border-radius: 6px;
+  background: var(--ocean);
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.bouton:hover { background: var(--marine); }
+.bouton:disabled { opacity: 0.6; cursor: wait; }
+
+.bouton.secondaire {
+  background: #fff;
+  color: var(--marine);
+  border: 1px solid var(--marine);
+}
+
+.bouton.secondaire:hover { background: #eef3f7; }
+
+.lien {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--ocean);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.message {
+  min-height: 1.2em;
+  margin: 4px 0 12px;
+  font-size: 0.9rem;
+  color: #b42318;
+}
+
+
+.bascule {
+  margin: 16px 0 0;
+  font-size: 0.9rem;
+}
+
+#deconnexion { margin-top: 20px; }
+
