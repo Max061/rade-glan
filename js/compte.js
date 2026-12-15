@@ -40,6 +40,8 @@ function majEntete() {
   bouton.addEventListener("click", ouvrirDialogue);
   zoneCompte.append(bouton);
   majDonnees();
+  // US08 : prévient la carte (fiche ouverte) qu'on vient de se connecter ou de partir
+  document.dispatchEvent(new Event("session-changee"));
 }
 
 // ---------- US05 : formulaires ----------

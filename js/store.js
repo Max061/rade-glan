@@ -1,5 +1,6 @@
 // =====================================================================
-// Rade Glan - Comptes (US05), QR code (QR02), RGPD (EN2), bornes (QR01) et dépôts (QR04)
+// Rade Glan - Comptes (US05), QR code (QR02), RGPD (EN2), bornes (QR01), dépôts (QR04),
+// et inscriptions aux collectes (US08)
 // Simule la base de données et l'authentification dans le stockage du
 // navigateur (localStorage). Limite connue : les données restent sur cet
 // ordinateur. En production, ce serait Supabase Auth et des règles RLS.
@@ -229,6 +230,52 @@ const Store = (() => {
     return { nombre: miens.length, totalKg: Math.round(totalKg * 10) / 10, depots: miens };
   }
 
+  // ---------- US08 : inscription à une collecte en un clic ----------
+  const CLE_INSCRIPTIONS = "radeglan.inscriptions";
+
+  function lireInscriptions() {
+    try {
+      return JSON.parse(localStorage.getItem(CLE_INSCRIPTIONS)) || [];
+    } catch {
+      return [];
+    }
+  }
+
+  function participer(collecteId) {
+    const id = localStorage.getItem(CLE_SESSION);
+    if (!id || !compteCourant()) throw new Error("Connectez-vous pour vous inscrire.");
+    const collecte = COLLECTES.find((c) => c.id === collecteId);
+    if (!collecte) throw new Error("Collecte introuvable.");
+    if (new Date(collecte.debut) < new Date()) throw new Error("Cette collecte est déjà passée.");
+    const inscriptions = lireInscriptions();
+    // Une seule inscription par bénévole et par collecte, même en cliquant deux fois
+    if (!inscriptions.some((i) => i.benevoleId === id && i.collecteId === collecteId)) {
+      inscriptions.push({ benevoleId: id, collecteId, date: new Date().toISOString() });
+      localStorage.setItem(CLE_INSCRIPTIONS, JSON.stringify(inscriptions));
+    }
+    return nombreInscrits(collecteId);
+  }
+
+  function estInscrit(collecteId) {
+    const id = localStorage.getItem(CLE_SESSION);
+    return !!id && lireInscriptions().some((i) => i.benevoleId === id && i.collecteId === collecteId);
+  }
+
+  // L'organisateur voit un nombre ; personne ne voit qui d'autre est inscrit
+  function nombreInscrits(collecteId) {
+    const collecte = COLLECTES.find((c) => c.id === collecteId);
+    const reels = lireInscriptions().filter((i) => i.collecteId === collecteId).length;
+    return (collecte ? collecte.inscritsDemo || 0 : 0) + reels;
+  }
+
+  function mesInscriptions() {
+    const id = localStorage.getItem(CLE_SESSION);
+    if (!id) return [];
+    const ids = lireInscriptions().filter((i) => i.benevoleId === id).map((i) => i.collecteId);
+    return COLLECTES.filter((c) => ids.includes(c.id))
+      .sort((a, b) => new Date(a.debut) - new Date(b.debut));
+  }
+
   // ---------- EN2 : droit à l'effacement ----------
   // Supprime le compte et tous ses dépôts, puis ferme la session
   function supprimerMonCompte() {
@@ -241,12 +288,15 @@ const Store = (() => {
     } catch {
       localStorage.removeItem("radeglan.depots");
     }
+    // US08 : les inscriptions partent avec le compte
+    localStorage.setItem(CLE_INSCRIPTIONS, JSON.stringify(lireInscriptions().filter((i) => i.benevoleId !== id)));
     localStorage.removeItem(CLE_SESSION);
   }
 
   return {
     inscrire, connecter, deconnecter, compteCourant, revoquerJeton, supprimerMonCompte,
     activerBorne, borneActive, desactiverBorne, identifierParJeton,
-    enregistrerDepot, mesDepots
+    enregistrerDepot, mesDepots,
+    participer, estInscrit, nombreInscrits, mesInscriptions
   };
 })();

@@ -1,5 +1,6 @@
 // =====================================================================
-// Rade Glan - Carte (US01, MAP01), fiche d'une collecte (US02), points de dépôt (QR03)
+// Rade Glan - Carte (US01, MAP01), fiche d'une collecte (US02), points de dépôt (QR03),
+// inscription en un clic (US08),
 // parkings proches (MAP02) et consignes de sécurité (US18)
 // =====================================================================
 
@@ -82,7 +83,11 @@ function formaterHeure(iso) {
 // ---------- US02 : fiche d'une collecte ----------
 const fiche = document.getElementById("fiche");
 
+let ficheCourante = null;
+
 function ouvrirFiche(c) {
+  ficheCourante = c;
+  document.getElementById("fiche-participation-message").textContent = "";
   // textContent partout : aucune donnée n'est interprétée comme du HTML
   document.getElementById("fiche-titre").textContent = c.titre;
   document.getElementById("fiche-quand").textContent =
@@ -90,10 +95,53 @@ function ouvrirFiche(c) {
   document.getElementById("fiche-ou").textContent = `${c.lieu}, ${c.commune}`;
   document.getElementById("fiche-materiel").textContent = c.materiel || "Non précisé";
   document.getElementById("fiche-description").textContent = c.description || "";
+  afficherParticipation(c);
   afficherParkings(c);
   afficherConsignes(c);
   fiche.hidden = false;
 }
+
+// ---------- US08 : « Je participe » ----------
+const boutonParticiper = document.getElementById("fiche-participer");
+
+function afficherParticipation(c) {
+  const n = Store.nombreInscrits(c.id);
+  document.getElementById("fiche-inscrits").textContent =
+    `${n} bénévole${n > 1 ? "s" : ""} inscrit${n > 1 ? "s" : ""}`;
+  boutonParticiper.classList.remove("inscrit");
+  if (!Store.compteCourant()) {
+    boutonParticiper.textContent = "Se connecter pour participer";
+    boutonParticiper.disabled = false;
+  } else if (Store.estInscrit(c.id)) {
+    boutonParticiper.textContent = "✓ Vous participez";
+    boutonParticiper.classList.add("inscrit");
+    boutonParticiper.disabled = true;
+  } else {
+    boutonParticiper.textContent = "Je participe";
+    boutonParticiper.disabled = false;
+  }
+}
+
+boutonParticiper.addEventListener("click", () => {
+  if (!ficheCourante) return;
+  if (!Store.compteCourant()) {
+    ouvrirDialogue(); // compte.js : connexion ou création de compte
+    return;
+  }
+  const message = document.getElementById("fiche-participation-message");
+  try {
+    Store.participer(ficheCourante.id);
+    message.textContent = "C'est noté, l'organisateur sait que vous venez.";
+  } catch (err) {
+    message.textContent = err.message;
+  }
+  afficherParticipation(ficheCourante);
+});
+
+// Après une connexion ou une déconnexion, la fiche ouverte se met à jour
+document.addEventListener("session-changee", () => {
+  if (ficheCourante && !fiche.hidden) afficherParticipation(ficheCourante);
+});
 
 // ---------- MAP02 : les trois parkings les plus proches du RDV ----------
 // Distance à vol d'oiseau (formule de haversine), en mètres

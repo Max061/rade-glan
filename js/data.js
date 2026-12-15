@@ -15,6 +15,7 @@ const COLLECTES = [
     fin: "2027-01-09T12:00:00+01:00",
     description: "Ramassage sur la laisse de mer à marée descendante.",
     materiel: "Gants et sacs fournis",
+    inscritsDemo: 14,
     consigne: "On suit la mer qui descend : retour au point de RDV à 11 h 30, avant la remontée."
   },
   {
@@ -27,6 +28,7 @@ const COLLECTES = [
     fin: "2027-01-16T16:00:00+01:00",
     description: "Nettoyage de la grève sous le pont Albert-Louppe.",
     materiel: "Bottes conseillées",
+    inscritsDemo: 9,
     consigne: "Grève vaseuse sous le pont : bottes obligatoires, on ne s'éloigne pas de la cale."
   },
   {
@@ -39,6 +41,7 @@ const COLLECTES = [
     fin: "2027-01-23T12:30:00+01:00",
     description: "Collecte dans l'anse, beaucoup de plastiques et de cordages.",
     materiel: "Gants fournis",
+    inscritsDemo: 6,
     consigne: "Vase molle au fond de l'anse : on reste sur la zone indiquée par l'organisateur."
   },
   {
@@ -51,6 +54,7 @@ const COLLECTES = [
     fin: "2027-01-30T12:00:00+01:00",
     description: "Ramassage en famille, accessible aux enfants.",
     materiel: "Sacs fournis",
+    inscritsDemo: 21,
     consigne: "Les enfants restent sous la surveillance d'un adulte, loin des rochers."
   },
   {
@@ -63,10 +67,12 @@ const COLLECTES = [
     fin: "2027-02-06T11:30:00+01:00",
     description: "Collecte des déchets flottants et des quais.",
     materiel: "Gilet et gants fournis",
+    inscritsDemo: 8,
     consigne: "Gilet de sauvetage obligatoire sur les pontons, pas de ramassage dans l'eau."
   }
 ];
 
+// US08 : « inscritsDemo » simule les bénévoles déjà inscrits par d'autres comptes.
 // US18 : « consigne » complète les consignes générales pour ce lieu précis.
 
 // =====================================================================
