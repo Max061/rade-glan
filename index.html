@@ -80,6 +80,18 @@
       <p class="fiche-ligne"><span class="fiche-label">Prénom</span> <span id="compte-prenom"></span></p>
       <p class="fiche-ligne"><span class="fiche-label">Email</span> <span id="compte-email"></span></p>
 
+      <!-- QR02 : QR code personnel -->
+      <div class="bloc-qr">
+        <h3>Mon QR code</h3>
+        <p class="aide">À scanner aux bornes de collecte. Il ne contient aucune donnée personnelle.</p>
+        <canvas id="qr-canvas" aria-label="Mon QR code personnel"></canvas>
+        <p id="qr-message" class="message" role="status"></p>
+        <div class="actions">
+          <button id="qr-telecharger" type="button" class="bouton">Télécharger (PNG)</button>
+          <button id="qr-revoquer" type="button" class="bouton secondaire">Révoquer et en générer un nouveau</button>
+        </div>
+      </div>
+
       <button id="deconnexion" type="button" class="bouton secondaire">Se déconnecter</button>
     </section>
   </dialog>
@@ -87,6 +99,9 @@
   <!-- Ordre important : librairies, puis les données, puis la carte et le compte -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
           integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <!-- QR02 : génération du QR code (qrcode-generator, licence MIT) -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"
+          integrity="sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k" crossorigin="anonymous"></script>
   <script src="js/data.js"></script>
   <script src="js/store.js"></script>
   <script src="js/carte.js"></script>
