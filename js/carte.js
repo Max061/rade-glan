@@ -8,13 +8,13 @@ const ZOOM_RADE = 11;
 
 const carte = L.map("carte").setView(CENTRE_RADE, ZOOM_RADE);
 
-// Fond de carte CARTO Voyager, basé sur les données OpenStreetMap (Internet nécessaire).
-// Les serveurs de tuiles d'OpenStreetMap refusent les pages ouvertes en local (file://),
-// car ils exigent un référent web : CARTO les accepte.
-L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
-  maxZoom: 19,
-  subdomains: "abcd",
-  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+// Fond de carte Esri World Street Map (Internet nécessaire).
+// Ouverte en double-clic (file://), la page n'envoie pas de référent web :
+// les tuiles OpenStreetMap et CARTO sont alors refusées, celles d'Esri sont acceptées.
+// Esri fournit aussi la vue satellite prévue en MAP01 (sprint 2).
+L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
+  maxZoom: 18,
+  attribution: 'Tuiles &copy; Esri, sources : Esri, HERE, Garmin, &copy; contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
 }).addTo(carte);
 
 function formaterDate(iso) {
