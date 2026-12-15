@@ -788,3 +788,7 @@ button.bandeau:hover { box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3); }
 .notification.visible { opacity: 1; transform: translate(-50%, 0); }
 .notification.ok { border-left: 4px solid #2e9e5b; }
 .notification.erreur { border-left: 4px solid #b42318; }
+
+/* EN2 (revue du sprint 3) : bloc « Mes données » */
+.bloc-export { margin-top: 16px; }
+.bloc-export p { margin: 0 0 10px; }
