@@ -1,6 +1,6 @@
 // =====================================================================
 // Rade Glan - Carte (US01, MAP01), fiche d'une collecte (US02), points de dépôt (QR03),
-// inscription en un clic (US08),
+// inscription en un clic (US08), interface fluide (UX01),
 // parkings proches (MAP02) et consignes de sécurité (US18)
 // =====================================================================
 
@@ -56,13 +56,12 @@ const BoutonRecentrer = L.Control.extend({
     bouton.title = "Recentrer sur la rade";
     bouton.setAttribute("role", "button");
     bouton.setAttribute("aria-label", "Recentrer sur la rade");
-    bouton.textContent = "◎";
-    bouton.style.fontSize = "1.2rem";
-    bouton.style.color = "#0b2545";
+    // UX01 : icône de cible dessinée en SVG
+    bouton.innerHTML = '<svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>';
     L.DomEvent.disableClickPropagation(conteneur);
     L.DomEvent.on(bouton, "click", (e) => {
       L.DomEvent.preventDefault(e);
-      carte.setView(CENTRE_RADE, ZOOM_RADE);
+      carte.flyTo(CENTRE_RADE, ZOOM_RADE, { duration: 0.6 });
     });
     return conteneur;
   }
@@ -132,6 +131,7 @@ boutonParticiper.addEventListener("click", () => {
   try {
     Store.participer(ficheCourante.id);
     message.textContent = "C'est noté, l'organisateur sait que vous venez.";
+    notifier(`Inscription confirmée : ${ficheCourante.titre}`); // UX01
   } catch (err) {
     message.textContent = err.message;
   }
@@ -182,7 +182,7 @@ const coucheParkings = L.layerGroup().addTo(carte);
 function voirParking(p) {
   [fondPlan, fondSatellite].forEach((fond) => { if (carte.hasLayer(fond)) carte.removeLayer(fond); });
   if (!carte.hasLayer(fondHybride)) fondHybride.addTo(carte);
-  carte.setView([p.lat, p.lng], 18);
+  carte.flyTo([p.lat, p.lng], 18, { duration: 0.8 });
 }
 
 function lienItineraire(p) {
@@ -246,11 +246,16 @@ function afficherConsignes(c) {
 
 function fermerFiche() {
   fiche.hidden = true;
+  if (repereActif && repereActif.getElement()) {
+    repereActif.getElement().classList.remove("actif"); // UX01
+  }
   coucheParkings.clearLayers(); // MAP02 : les parkings disparaissent avec la fiche
 }
 
 document.getElementById("fiche-fermer").addEventListener("click", fermerFiche);
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") fermerFiche(); });
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") { fermerFiche(); basculerListe(false); }
+});
 carte.on("click", fermerFiche); // clic sur la carte, hors d'un point
 
 // ---------- US01 : collectes à venir, triées par date ----------
@@ -259,29 +264,78 @@ const aVenir = COLLECTES
   .filter((c) => new Date(c.debut) >= maintenant)
   .sort((a, b) => new Date(a.debut) - new Date(b.debut));
 
-aVenir.forEach((c) => {
-  const bulle = document.createElement("div");
-  const titre = document.createElement("div");
-  titre.className = "popup-titre";
-  titre.textContent = c.titre;
-  const lieu = document.createElement("div");
-  lieu.textContent = `${c.lieu}, ${c.commune}`;
-  const date = document.createElement("div");
-  date.textContent = formaterDate(c.debut);
-  bulle.append(titre, lieu, date);
+// UX01 : repère dessiné en SVG, avec le nom au survol, au lieu d'un simple rond
+const ICONE_COLLECTE = L.divIcon({
+  className: "icone-collecte",
+  html: '<svg viewBox="0 0 36 44" width="36" height="44" aria-hidden="true">' +
+        '<path d="M18 2C9.7 2 3 8.6 3 16.8 3 27.5 18 42 18 42s15-14.5 15-25.2C33 8.6 26.3 2 18 2z" fill="#1d70a2" stroke="#fff" stroke-width="2.5"/>' +
+        '<path d="M11 18c2.3-2.2 4.7-2.2 7 0s4.7 2.2 7 0M11 23c2.3-2.2 4.7-2.2 7 0s4.7 2.2 7 0" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/>' +
+        '</svg>',
+  iconSize: [36, 44],
+  iconAnchor: [18, 42],
+  tooltipAnchor: [0, -40]
+});
 
-  L.circleMarker([c.lat, c.lng], {
-    radius: 10,
-    color: "#0b2545",
-    fillColor: "#1d70a2",
-    fillOpacity: 0.9,
-    weight: 2,
+const reperesCollectes = new Map();
+let repereActif = null;
+
+// UX01 : la carte glisse jusqu'à la collecte, en laissant la place à la fiche
+function allerVers(c) {
+  const zoom = Math.max(carte.getZoom(), 13);
+  const taille = carte.getSize();
+  const decalage = window.innerWidth >= 768 ? L.point(180, 0) : L.point(0, taille.y * 0.25);
+  const cible = carte.unproject(carte.project([c.lat, c.lng], zoom).add(decalage), zoom);
+  carte.flyTo(cible, zoom, { duration: 0.6 });
+}
+
+function selectionner(c) {
+  if (repereActif && repereActif.getElement()) repereActif.getElement().classList.remove("actif");
+  repereActif = reperesCollectes.get(c.id) || null;
+  if (repereActif && repereActif.getElement()) repereActif.getElement().classList.add("actif");
+  allerVers(c);
+  ouvrirFiche(c);
+}
+
+aVenir.forEach((c) => {
+  const repere = L.marker([c.lat, c.lng], {
+    icon: ICONE_COLLECTE,
+    title: c.titre,
+    riseOnHover: true,
     bubblingMouseEvents: false // sinon le clic remonte à la carte et ferme la fiche
   })
-    .bindPopup(bulle)
-    .on("click", () => ouvrirFiche(c))
+    .bindTooltip(`${c.titre} · ${formaterDate(c.debut)}`, { direction: "top" })
+    .on("click", () => selectionner(c))
     .addTo(carte);
+  reperesCollectes.set(c.id, repere);
 });
+
+// UX01 : le bandeau ouvre la liste des collectes à venir
+const bandeau = document.getElementById("bandeau");
+const listeAVenir = document.getElementById("liste-a-venir");
+
+function basculerListe(ouvrir = listeAVenir.hidden) {
+  listeAVenir.hidden = !ouvrir;
+  bandeau.setAttribute("aria-expanded", String(ouvrir));
+}
+
+listeAVenir.replaceChildren(...aVenir.map((c) => {
+  const bouton = document.createElement("button");
+  bouton.type = "button";
+  bouton.className = "element-a-venir";
+  const titre = document.createElement("strong");
+  titre.textContent = c.titre;
+  const detail = document.createElement("span");
+  detail.textContent = `${formaterDate(c.debut)} · ${c.commune}`;
+  bouton.append(titre, detail);
+  bouton.addEventListener("click", () => {
+    basculerListe(false);
+    selectionner(c);
+  });
+  return bouton;
+}));
+
+bandeau.addEventListener("click", () => basculerListe());
+carte.on("click", () => basculerListe(false));
 
 // ---------- QR03 : points de dépôt sur la carte ----------
 // Icône dessinée en SVG : un repère couleur sable avec une flèche de dépôt
@@ -315,5 +369,8 @@ BORNES.forEach((b) => {
     .addTo(coucheBornes);
 });
 
-document.getElementById("bandeau").textContent =
+bandeau.textContent =
   `${aVenir.length} collecte${aVenir.length > 1 ? "s" : ""} à venir`;
+// UX01 : petite flèche qui indique que le bandeau s'ouvre
+bandeau.insertAdjacentHTML("beforeend",
+  '<svg class="icone chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>');

@@ -57,6 +57,7 @@ function brancherFormulaire(idFormulaire, action) {
     try {
       const compte = await action(new FormData(formulaire));
       formulaire.reset();
+      notifier(`Bienvenue, ${compte.prenom} !`); // UX01
       majEntete();
       remplirMonCompte(compte);
       afficherVue("vue-compte");
@@ -88,6 +89,7 @@ document.getElementById("deconnexion").addEventListener("click", () => {
   Store.deconnecter();
   majEntete();
   dialogue.close();
+  notifier("Vous êtes déconnecté."); // UX01
 });
 
 // ---------- Mon compte ----------
@@ -145,6 +147,7 @@ document.getElementById("qr-revoquer").addEventListener("click", () => {
   const compte = Store.revoquerJeton();
   dessinerQR(compte.jeton);
   document.getElementById("qr-message").textContent = "Ancien QR code révoqué, voici le nouveau.";
+  notifier("Nouveau QR code généré."); // UX01
 });
 
 // ---------- EN2 : page « Vos données » et suppression du compte ----------
@@ -169,6 +172,7 @@ document.getElementById("supprimer-compte").addEventListener("click", () => {
   Store.supprimerMonCompte();
   dialogueDonnees.close();
   majEntete();
+  notifier("Votre compte et vos données ont été supprimés."); // UX01
 });
 
 majEntete();
