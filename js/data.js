@@ -61,3 +61,32 @@ const COLLECTES = [
     materiel: "Gilet et gants fournis"
   }
 ];
+
+// =====================================================================
+// QR03 : points de dépôt pilotes (TD2), positions vérifiées sur OpenStreetMap
+// Chaque borne s'active avec un code propre. On ne stocke que le hachage
+// PBKDF2 du code, jamais le code lui-même. Codes de démo : voir le README.
+// =====================================================================
+
+const BORNES = [
+  {
+    id: "borne-chateau",
+    nom: "Point de dépôt du port du Château",
+    lieu: "Capitainerie du port du Château",
+    commune: "Brest",
+    lat: 48.3790, lng: -4.4893,
+    horaires: "Tous les jours, 8 h - 19 h",
+    sel: "b57a08fb1c3ea6d30091627c40ee72d1",
+    hachageCode: "4f05ee20413eca7f6da996e5df0a4dfc4156f1b8f45597fd9171a0ab39ccb90f"
+  },
+  {
+    id: "borne-lanveoc",
+    nom: "Point de dépôt du port de Lanvéoc",
+    lieu: "Cale de Lanvéoc",
+    commune: "Lanvéoc",
+    lat: 48.2922, lng: -4.4595,
+    horaires: "Tous les jours, 9 h - 18 h",
+    sel: "e20d94cb50f9a669c428603624fcd669",
+    hachageCode: "407509318b977b3348e23719a05dbd8ebe36aa9536229666823dd038c8dfc71d"
+  }
+];

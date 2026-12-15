@@ -1,5 +1,5 @@
 // =====================================================================
-// Rade Glan - Carte (US01, MAP01) et fiche d'une collecte (US02)
+// Rade Glan - Carte (US01, MAP01), fiche d'une collecte (US02) et points de dépôt (QR03)
 // =====================================================================
 
 // Centre et zoom qui cadrent la rade, de Plouzané à Plougastel-Daoulas
@@ -33,10 +33,14 @@ const fondHybride = L.layerGroup([
 
 fondPlan.addTo(carte);
 
+// QR03 : couche des points de dépôt, affichée par défaut et masquable
+const coucheBornes = L.layerGroup().addTo(carte);
+
 // MAP01 : sélecteur de fond (le zoom + / - et la molette sont fournis par Leaflet)
+// QR03 : la couche « Points de dépôt » s'y ajoute comme option à cocher
 L.control.layers(
   { "Plan": fondPlan, "Satellite": fondSatellite, "Hybride": fondHybride },
-  null,
+  { "Points de dépôt": coucheBornes },
   { position: "topright", collapsed: false }
 ).addTo(carte);
 
@@ -124,6 +128,38 @@ aVenir.forEach((c) => {
     .bindPopup(bulle)
     .on("click", () => ouvrirFiche(c))
     .addTo(carte);
+});
+
+// ---------- QR03 : points de dépôt sur la carte ----------
+// Icône dessinée en SVG : un repère couleur sable avec une flèche de dépôt
+const ICONE_BORNE = L.divIcon({
+  className: "icone-borne",
+  html: '<svg viewBox="0 0 32 40" width="32" height="40" aria-hidden="true">' +
+        '<path d="M16 1C8 1 2 7 2 15c0 10 14 24 14 24s14-14 14-24C30 7 24 1 16 1z" fill="#0b2545" stroke="#e9d8a6" stroke-width="2"/>' +
+        '<path d="M16 8v11m-5-5 5 5 5-5M10 23h12" stroke="#e9d8a6" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '</svg>',
+  iconSize: [32, 40],
+  iconAnchor: [16, 39],
+  popupAnchor: [0, -34]
+});
+
+BORNES.forEach((b) => {
+  const bulle = document.createElement("div");
+  const titre = document.createElement("div");
+  titre.className = "popup-titre";
+  titre.textContent = b.nom;
+  const lieu = document.createElement("div");
+  lieu.textContent = `${b.lieu}, ${b.commune}`;
+  const horaires = document.createElement("div");
+  horaires.textContent = b.horaires;
+  const aide = document.createElement("div");
+  aide.style.cssText = "margin-top: 6px; font-size: 0.85em; color: #555;";
+  aide.textContent = "Scannez votre QR code puis déposez vos déchets : ils sont pesés et crédités.";
+  bulle.append(titre, lieu, horaires, aide);
+
+  L.marker([b.lat, b.lng], { icon: ICONE_BORNE, title: b.nom, bubblingMouseEvents: false })
+    .bindPopup(bulle)
+    .addTo(coucheBornes);
 });
 
 document.getElementById("bandeau").textContent =
