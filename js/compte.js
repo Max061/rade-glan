@@ -154,7 +154,16 @@ document.getElementById("qr-revoquer").addEventListener("click", () => {
 const dialogueDonnees = document.getElementById("dialogue-donnees");
 
 function majDonnees() {
-  document.getElementById("donnees-compte").hidden = !Store.compteCourant();
+  const compte = Store.compteCourant();
+  document.getElementById("donnees-compte").hidden = !compte;
+  // EN2 (revue du sprint 3) : résumé de ce qui est enregistré pour ce compte
+  document.getElementById("donnees-export").hidden = !compte;
+  if (compte) {
+    const d = Store.exporterMesDonnees();
+    document.getElementById("donnees-resume").textContent =
+      `Compte de ${compte.prenom} (${compte.email}) : ${d.depots.length} dépôt${d.depots.length > 1 ? "s" : ""}, ` +
+      `${d.inscriptions.length} inscription${d.inscriptions.length > 1 ? "s" : ""} à une collecte.`;
+  }
 }
 
 function ouvrirDonnees() {
@@ -165,6 +174,17 @@ function ouvrirDonnees() {
 document.getElementById("btn-donnees").addEventListener("click", ouvrirDonnees);
 document.querySelectorAll("[data-ouvrir-donnees]").forEach((b) => b.addEventListener("click", ouvrirDonnees));
 document.getElementById("donnees-fermer").addEventListener("click", () => dialogueDonnees.close());
+
+// EN2 (revue du sprint 3) : droit d'accès, les données partent dans un fichier JSON
+document.getElementById("exporter-donnees").addEventListener("click", () => {
+  const fichier = new Blob([JSON.stringify(Store.exporterMesDonnees(), null, 2)], { type: "application/json" });
+  const lien = document.createElement("a");
+  lien.href = URL.createObjectURL(fichier);
+  lien.download = "mes-donnees-rade-glan.json";
+  lien.click();
+  URL.revokeObjectURL(lien.href);
+  notifier("Vos données ont été téléchargées.");
+});
 
 document.getElementById("supprimer-compte").addEventListener("click", () => {
   const ok = confirm("Supprimer définitivement votre compte, votre QR code et vos dépôts ?");

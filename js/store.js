@@ -298,6 +298,22 @@ const Store = (() => {
     };
   }
 
+  // ---------- EN2 : droit d'accès (correction après la revue du sprint 3) ----------
+  // Tout ce qui est enregistré sur le bénévole connecté, sauf le hachage et le sel
+  function exporterMesDonnees() {
+    const compte = compteCourant();
+    if (!compte) throw new Error("Vous n'êtes pas connecté.");
+    const brut = lireComptes().find((c) => c.id === compte.id);
+    return {
+      exporteLe: new Date().toISOString(),
+      compte: { ...compte, consentementLe: brut.consentementLe || null },
+      depots: mesDepots().depots.map(({ borneId, poidsKg, date }) => ({ borneId, poidsKg, date })),
+      inscriptions: lireInscriptions()
+        .filter((i) => i.benevoleId === compte.id)
+        .map(({ collecteId, date }) => ({ collecteId, date }))
+    };
+  }
+
   // ---------- EN2 : droit à l'effacement ----------
   // Supprime le compte et tous ses dépôts, puis ferme la session
   function supprimerMonCompte() {
@@ -319,6 +335,6 @@ const Store = (() => {
     inscrire, connecter, deconnecter, compteCourant, revoquerJeton, supprimerMonCompte,
     activerBorne, borneActive, desactiverBorne, identifierParJeton,
     enregistrerDepot, mesDepots,
-    participer, estInscrit, nombreInscrits, mesInscriptions, monImpact
+    participer, estInscrit, nombreInscrits, mesInscriptions, monImpact, exporterMesDonnees
   };
 })();
