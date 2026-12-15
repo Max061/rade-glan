@@ -14,8 +14,15 @@
   <header class="entete">
     <h1>Rade Glan</h1>
     <p class="slogan">Chaque marée, une rade plus propre</p>
-    <!-- US05 : bouton de connexion ou accès à « Mon compte » -->
-    <div id="compte-zone" class="compte-zone"></div>
+    <nav class="actions-entete" aria-label="Actions">
+      <!-- EN2 : comment nos données sont utilisées -->
+      <button id="btn-donnees" type="button" class="bouton-entete" title="Vos données">
+        <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg>
+        <span class="libelle">Vos données</span>
+      </button>
+      <!-- US05 : bouton de connexion ou accès à « Mon compte » -->
+      <div id="compte-zone" class="compte-zone"></div>
+    </nav>
   </header>
 
   <main>
@@ -67,6 +74,11 @@
         <label>Mot de passe (8 caractères minimum)
           <input type="password" name="motDePasse" required minlength="8" autocomplete="new-password">
         </label>
+        <!-- EN2 : consentement éclairé avant la création du compte -->
+        <label class="case">
+          <input type="checkbox" name="consentement" required>
+          <span>J'ai lu <button type="button" class="lien" data-ouvrir-donnees>comment mes données sont utilisées</button> et j'accepte leur traitement par l'association.</span>
+        </label>
         <p class="message" role="alert"></p>
         <button type="submit" class="bouton">Créer mon compte</button>
       </form>
@@ -94,6 +106,47 @@
 
       <button id="deconnexion" type="button" class="bouton secondaire">Se déconnecter</button>
     </section>
+  </dialog>
+
+  <!-- EN2 : vos données personnelles -->
+  <dialog id="dialogue-donnees" class="dialogue dialogue-large">
+    <button id="donnees-fermer" class="fiche-fermer" type="button" aria-label="Fermer">×</button>
+    <h2>Vos données personnelles</h2>
+    <p class="intro">Rade Glan ne collecte que ce qui sert à organiser les collectes et à compter les déchets déposés.</p>
+
+    <div class="grille-donnees">
+      <section class="carte-info">
+        <h3>Ce que nous enregistrons</h3>
+        <ul>
+          <li>votre prénom et votre email ;</li>
+          <li>votre mot de passe, uniquement sous forme hachée (illisible) ;</li>
+          <li>un jeton aléatoire pour votre QR code, sans nom ni email ;</li>
+          <li>vos dépôts : date, point de dépôt et poids.</li>
+        </ul>
+      </section>
+      <section class="carte-info">
+        <h3>Pourquoi</h3>
+        <ul>
+          <li>vous identifier aux points de dépôt ;</li>
+          <li>afficher ce que vous avez ramassé ;</li>
+          <li>fournir à l'association des chiffres globaux, sans nom.</li>
+        </ul>
+      </section>
+      <section class="carte-info">
+        <h3>Où et combien de temps</h3>
+        <p>Dans cette version de démonstration, tout reste dans votre navigateur, sur cet ordinateur. En service réel, les données seraient hébergées en Europe et supprimées après 3 ans sans activité.</p>
+      </section>
+      <section class="carte-info">
+        <h3>Vos droits</h3>
+        <p>Vous pouvez consulter, corriger ou supprimer vos données à tout moment. Rien n'est vendu ni transmis à des tiers.</p>
+      </section>
+    </div>
+
+    <div id="donnees-compte" class="zone-danger" hidden>
+      <h3>Supprimer mon compte</h3>
+      <p>Votre compte, votre QR code et vos dépôts sont effacés définitivement.</p>
+      <button id="supprimer-compte" type="button" class="bouton danger">Supprimer mon compte</button>
+    </div>
   </dialog>
 
   <!-- Ordre important : librairies, puis les données, puis la carte et le compte -->
