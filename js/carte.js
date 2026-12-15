@@ -8,10 +8,13 @@ const ZOOM_RADE = 11;
 
 const carte = L.map("carte").setView(CENTRE_RADE, ZOOM_RADE);
 
-// Fond de carte OpenStreetMap (nécessite une connexion Internet)
-L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+// Fond de carte CARTO Voyager, basé sur les données OpenStreetMap (Internet nécessaire).
+// Les serveurs de tuiles d'OpenStreetMap refusent les pages ouvertes en local (file://),
+// car ils exigent un référent web : CARTO les accepte.
+L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
   maxZoom: 19,
-  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+  subdomains: "abcd",
+  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
 }).addTo(carte);
 
 function formaterDate(iso) {
