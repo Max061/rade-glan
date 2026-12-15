@@ -20,6 +20,16 @@
     <!-- Raphaël : la carte (US01) -->
     <div id="carte"></div>
     <div id="bandeau" class="bandeau">Chargement des collectes…</div>
+
+    <!-- US02 : fiche d'une collecte, affichée au clic sur un point -->
+    <aside id="fiche" class="fiche" hidden>
+      <button id="fiche-fermer" class="fiche-fermer" type="button" aria-label="Fermer la fiche">×</button>
+      <h2 id="fiche-titre"></h2>
+      <p class="fiche-ligne"><span class="fiche-label">Quand</span> <span id="fiche-quand"></span></p>
+      <p class="fiche-ligne"><span class="fiche-label">Où</span> <span id="fiche-ou"></span></p>
+      <p class="fiche-ligne"><span class="fiche-label">Matériel</span> <span id="fiche-materiel"></span></p>
+      <p id="fiche-description" class="fiche-description"></p>
+    </aside>
   </main>
 
   <!-- Ordre important : Leaflet, puis les données, puis la carte -->
