@@ -1,6 +1,6 @@
 // =====================================================================
 // Rade Glan - Carte (US01, MAP01), fiche d'une collecte (US02), points de dépôt (QR03)
-// et consignes de sécurité (US18)
+// parkings proches (MAP02) et consignes de sécurité (US18)
 // =====================================================================
 
 // Centre et zoom qui cadrent la rade, de Plouzané à Plougastel-Daoulas
@@ -90,8 +90,96 @@ function ouvrirFiche(c) {
   document.getElementById("fiche-ou").textContent = `${c.lieu}, ${c.commune}`;
   document.getElementById("fiche-materiel").textContent = c.materiel || "Non précisé";
   document.getElementById("fiche-description").textContent = c.description || "";
+  afficherParkings(c);
   afficherConsignes(c);
   fiche.hidden = false;
+}
+
+// ---------- MAP02 : les trois parkings les plus proches du RDV ----------
+// Distance à vol d'oiseau (formule de haversine), en mètres
+function distanceMetres(a, b) {
+  const R = 6371000;
+  const rad = (x) => x * Math.PI / 180;
+  const dLat = rad(b.lat - a.lat);
+  const dLng = rad(b.lng - a.lng);
+  const h = Math.sin(dLat / 2) ** 2 +
+    Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+
+function parkingsProches(c, nombre = 3) {
+  return PARKINGS
+    .map((p) => ({ ...p, distance: distanceMetres(c, p) }))
+    .sort((a, b) => a.distance - b.distance)
+    .slice(0, nombre);
+}
+
+const VITESSE_PIETON = 75; // mètres par minute, soit 4,5 km/h
+
+function formaterDistance(m) {
+  return m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} km`;
+}
+
+// Repère « P » des parkings, affiché seulement quand une fiche est ouverte
+const ICONE_PARKING = L.divIcon({
+  className: "icone-parking",
+  html: '<span>P</span>',
+  iconSize: [24, 24],
+  iconAnchor: [12, 12],
+  popupAnchor: [0, -12]
+});
+const coucheParkings = L.layerGroup().addTo(carte);
+
+// Zoom satellite : on passe en vue hybride et on centre sur le parking
+function voirParking(p) {
+  [fondPlan, fondSatellite].forEach((fond) => { if (carte.hasLayer(fond)) carte.removeLayer(fond); });
+  if (!carte.hasLayer(fondHybride)) fondHybride.addTo(carte);
+  carte.setView([p.lat, p.lng], 18);
+}
+
+function lienItineraire(p) {
+  // Itinéraire en voiture jusqu'au parking, calculé par OpenStreetMap
+  return `https://www.openstreetmap.org/directions?engine=fossgis_osrm_car&route=%3B${p.lat}%2C${p.lng}`;
+}
+
+function afficherParkings(c) {
+  const liste = document.getElementById("fiche-parkings");
+  coucheParkings.clearLayers();
+  liste.replaceChildren(...parkingsProches(c).map((p) => {
+    const li = document.createElement("li");
+
+    const nom = document.createElement("div");
+    nom.className = "parking-nom";
+    nom.textContent = p.nom;
+
+    const details = [formaterDistance(p.distance), `${Math.max(1, Math.round(p.distance / VITESSE_PIETON))} min à pied`];
+    if (p.places) details.push(`${p.places} places`);
+    if (p.gratuit) details.push("gratuit");
+    const infos = document.createElement("div");
+    infos.className = "parking-infos";
+    infos.textContent = details.join(" · ");
+
+    const actions = document.createElement("div");
+    actions.className = "parking-actions";
+    const voir = document.createElement("button");
+    voir.type = "button";
+    voir.className = "lien";
+    voir.textContent = "Voir en satellite";
+    voir.addEventListener("click", () => voirParking(p));
+    const itineraire = document.createElement("a");
+    itineraire.href = lienItineraire(p);
+    itineraire.target = "_blank";
+    itineraire.rel = "noopener noreferrer";
+    itineraire.textContent = "Itinéraire";
+    actions.append(voir, itineraire);
+
+    li.append(nom, infos, actions);
+
+    L.marker([p.lat, p.lng], { icon: ICONE_PARKING, title: p.nom, bubblingMouseEvents: false })
+      .bindPopup(p.nom)
+      .addTo(coucheParkings);
+    return li;
+  }));
 }
 
 // ---------- US18 : consignes de sécurité ----------
@@ -110,6 +198,7 @@ function afficherConsignes(c) {
 
 function fermerFiche() {
   fiche.hidden = true;
+  coucheParkings.clearLayers(); // MAP02 : les parkings disparaissent avec la fiche
 }
 
 document.getElementById("fiche-fermer").addEventListener("click", fermerFiche);

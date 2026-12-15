@@ -99,6 +99,31 @@ const BORNES = [
 ];
 
 // =====================================================================
+// MAP02 : parkings autour des points de RDV
+// Relevés sur OpenStreetMap (amenity=parking, accès public) dans un rayon
+// de 900 m autour de chaque collecte, puis saisis ici à la main.
+// La fiche d'une collecte calcule elle-même les trois plus proches.
+// =====================================================================
+
+const PARKINGS = [
+  { id: "osm-way-26146014", nom: "Parking rue Eugène Bérest (nord)", commune: "Brest", lat: 48.39450, lng: -4.43431, gratuit: true },
+  { id: "osm-way-23713404", nom: "Parking rue Eugène Bérest (centre)", commune: "Brest", lat: 48.39344, lng: -4.43395, gratuit: true },
+  { id: "osm-way-26146015", nom: "Parking rue Eugène Bérest (sud)", commune: "Brest", lat: 48.39306, lng: -4.43502, gratuit: true },
+  { id: "osm-way-1103297430", nom: "Parking route du Kap Izella", commune: "Plougastel-Daoulas", lat: 48.38696, lng: -4.39384, gratuit: true, places: 10 },
+  { id: "osm-way-724401909", nom: "Parking route de Pen an Toul", commune: "Le Relecq-Kerhuon", lat: 48.39319, lng: -4.39712 },
+  { id: "osm-way-99608433", nom: "Parking route du Pont", commune: "Plougastel-Daoulas", lat: 48.38413, lng: -4.39432, gratuit: true },
+  { id: "osm-way-1185854462", nom: "Stationnement au bord de l'anse", commune: "Le Relecq-Kerhuon", lat: 48.39757, lng: -4.39442 },
+  { id: "osm-way-1185854443", nom: "Stationnement boulevard Clemenceau", commune: "Le Relecq-Kerhuon", lat: 48.39766, lng: -4.39213 },
+  { id: "osm-way-1188455579", nom: "Stationnement rue de la Pêcherie", commune: "Le Relecq-Kerhuon", lat: 48.39873, lng: -4.39322 },
+  { id: "osm-way-867810548", nom: "Parking rue René Descartes", commune: "Plouzané", lat: 48.35746, lng: -4.56550 },
+  { id: "osm-way-415308858", nom: "Parking avenue Alexis de Rochon", commune: "Plouzané", lat: 48.35785, lng: -4.56351, places: 25 },
+  { id: "osm-way-415308630", nom: "Parking de l'IUEM", commune: "Plouzané", lat: 48.35777, lng: -4.56248, places: 77 },
+  { id: "osm-way-568909848", nom: "Stationnement près du port du Château", commune: "Brest", lat: 48.37910, lng: -4.49210 },
+  { id: "osm-way-768479140", nom: "Parking rue Neuve (Recouvrance)", commune: "Brest", lat: 48.38286, lng: -4.49764 },
+  { id: "osm-way-51971864", nom: "Parking rue du Château", commune: "Brest", lat: 48.38281, lng: -4.49151, gratuit: true }
+];
+
+// =====================================================================
 // US18 : consignes de sécurité, valables pour toutes les collectes
 // =====================================================================
 
