@@ -25,6 +25,11 @@
         <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M9 6h6M9 10h6M12 14v4"/></svg>
         <span class="libelle">Mode borne</span>
       </button>
+      <!-- US23 : mon impact, visible une fois connecté -->
+      <button id="btn-impact" type="button" class="bouton-entete" title="Mon impact" hidden>
+        <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+        <span class="libelle">Mon impact</span>
+      </button>
       <!-- US05 : bouton de connexion ou accès à « Mon compte » -->
       <div id="compte-zone" class="compte-zone"></div>
     </nav>
@@ -136,6 +141,24 @@
 
       <button id="deconnexion" type="button" class="bouton secondaire">Se déconnecter</button>
     </section>
+  </dialog>
+
+  <!-- US23 : mon impact (kilos, collectes, badges) -->
+  <dialog id="dialogue-impact" class="dialogue dialogue-large">
+    <button id="impact-fermer" class="fiche-fermer" type="button" aria-label="Fermer">×</button>
+    <h2>Mon impact</h2>
+    <div class="tuiles">
+      <div class="tuile"><span id="impact-kg" class="tuile-valeur"></span><span class="tuile-label">kg déposés aux bornes</span></div>
+      <div class="tuile"><span id="impact-depots" class="tuile-valeur"></span><span class="tuile-label">dépôts</span></div>
+      <div class="tuile"><span id="impact-collectes" class="tuile-valeur"></span><span class="tuile-label">collectes</span></div>
+    </div>
+    <p id="impact-dernier" class="aide"></p>
+
+    <h3>Mes badges</h3>
+    <ul id="impact-badges" class="badges"></ul>
+
+    <h3>Mes prochaines collectes</h3>
+    <ul id="impact-a-venir" class="liste-collectes"></ul>
   </dialog>
 
   <!-- EN2 : vos données personnelles -->
@@ -252,6 +275,7 @@
   <script src="js/store.js"></script>
   <script src="js/carte.js"></script>
   <script src="js/compte.js"></script>
+  <script src="js/impact.js"></script>
   <script src="js/borne.js"></script>
 </body>
 </html>
