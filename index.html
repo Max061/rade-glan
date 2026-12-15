@@ -38,15 +38,21 @@
   <main>
     <!-- Raphaël : la carte (US01) -->
     <div id="carte"></div>
-    <div id="bandeau" class="bandeau">Chargement des collectes…</div>
+    <!-- UX01 : le bandeau ouvre la liste des collectes à venir -->
+    <button id="bandeau" type="button" class="bandeau" aria-expanded="false" aria-controls="liste-a-venir">Chargement des collectes…</button>
+    <div id="liste-a-venir" class="liste-a-venir" hidden></div>
+    <div id="notification" class="notification" role="status" aria-live="polite"></div>
 
     <!-- US02 : fiche d'une collecte, affichée au clic sur un point -->
     <aside id="fiche" class="fiche" hidden>
       <button id="fiche-fermer" class="fiche-fermer" type="button" aria-label="Fermer la fiche">×</button>
       <h2 id="fiche-titre"></h2>
-      <p class="fiche-ligne"><span class="fiche-label">Quand</span> <span id="fiche-quand"></span></p>
-      <p class="fiche-ligne"><span class="fiche-label">Où</span> <span id="fiche-ou"></span></p>
-      <p class="fiche-ligne"><span class="fiche-label">Matériel</span> <span id="fiche-materiel"></span></p>
+      <!-- UX01 : une icône par information -->
+      <ul class="fiche-infos">
+        <li><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="sr-only">Quand</span><span id="fiche-quand"></span></li>
+        <li><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg><span class="sr-only">Où</span><span id="fiche-ou"></span></li>
+        <li><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 13H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="sr-only">Matériel</span><span id="fiche-materiel"></span></li>
+      </ul>
       <p id="fiche-description" class="fiche-description"></p>
 
       <!-- US08 : inscription en un clic -->
@@ -271,6 +277,7 @@
   <!-- QR01 : lecture des QR codes par la caméra ou depuis une image (html5-qrcode, licence Apache 2.0) -->
   <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"
           integrity="sha384-c9d8RFSL+u3exBOJ4Yp3HUJXS4znl9f+z66d1y54ig+ea249SpqR+w1wyvXz/lk+" crossorigin="anonymous"></script>
+  <script src="js/ui.js"></script>
   <script src="js/data.js"></script>
   <script src="js/store.js"></script>
   <script src="js/carte.js"></script>

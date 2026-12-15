@@ -22,16 +22,20 @@ puis ouvrir http://localhost:8000
   - port du Château : `CHATEAU-2027`
   - port de Lanvéoc : `LANVEOC-2027`
 - Sans caméra, la borne lit le QR code depuis l'image PNG téléchargée dans « Mon compte », ou par saisie du code de secours.
-- Les comptes et les dépôts sont simulés dans le stockage du navigateur : ils restent sur cet ordinateur.
+- **Collecte** : clic sur un repère ou sur le bandeau « collectes à venir ». La fiche donne les consignes de sécurité, les trois parkings les plus proches (vue satellite et itinéraire) et le bouton « Je participe ».
+- **Mon impact** : bouton visible une fois connecté. Kilos déposés, dépôts, collectes et badges.
+- Les comptes, les inscriptions et les dépôts sont simulés dans le stockage du navigateur : ils restent sur cet ordinateur.
 
 ## Organisation des fichiers
 
 - `index.html` : structure de la page
 - `css/style.css` : charte graphique
-- `js/data.js` : données de démo (remplace la base de données)
-- `js/carte.js` : carte, fonds plan/satellite, fiche d'une collecte, points de dépôt
-- `js/store.js` : comptes, QR code, bornes et dépôts (simule la base de données)
+- `js/ui.js` : notifications de l'interface
+- `js/data.js` : données de démo (collectes, points de dépôt, parkings, consignes ; remplace la base de données)
+- `js/carte.js` : carte, fonds plan/satellite, fiche d'une collecte (inscription, parkings, consignes), points de dépôt
+- `js/store.js` : comptes, QR code, bornes, dépôts et inscriptions (simule la base de données)
 - `js/compte.js` : connexion, « Mon compte » et page « Vos données »
+- `js/impact.js` : « Mon impact » (kilos, collectes, badges)
 - `js/borne.js` : mode borne (lecture du QR code, pesée, crédit)
 
 ## Règles du dépôt
