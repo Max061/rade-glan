@@ -96,6 +96,8 @@
       <h2>Mon compte</h2>
       <p class="fiche-ligne"><span class="fiche-label">Prénom</span> <span id="compte-prenom"></span></p>
       <p class="fiche-ligne"><span class="fiche-label">Email</span> <span id="compte-email"></span></p>
+      <!-- QR04 : total des dépôts crédités -->
+      <p class="fiche-ligne"><span class="fiche-label">Dépôts</span> <span id="compte-depots"></span></p>
 
       <!-- QR02 : QR code personnel -->
       <div class="bloc-qr">
@@ -202,6 +204,17 @@
         </form>
       </details>
       <p id="borne-message" class="borne-message" role="status"></p>
+
+      <!-- QR04 : pesée du dépôt, puis crédit sur le compte du bénévole -->
+      <div id="borne-pesee" class="carte-info" hidden>
+        <h3>Déposez vos déchets dans la trappe</h3>
+        <p>La balance pèse votre dépôt. Dans cette démonstration, le poids est simulé ou saisi.</p>
+        <form id="form-pesee" class="formulaire ligne">
+          <input name="poids" type="number" min="0.1" max="50" step="0.1" placeholder="Poids en kg" required>
+          <button id="simuler-pesee" type="button" class="bouton secondaire">Simuler la pesée</button>
+          <button type="submit" class="bouton">Valider le dépôt</button>
+        </form>
+      </div>
     </section>
   </dialog>
 
