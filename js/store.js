@@ -1,6 +1,6 @@
 // =====================================================================
 // Rade Glan - Comptes (US05), QR code (QR02), RGPD (EN2), bornes (QR01), dépôts (QR04),
-// et inscriptions aux collectes (US08)
+// inscriptions aux collectes (US08) et impact du bénévole (US23)
 // Simule la base de données et l'authentification dans le stockage du
 // navigateur (localStorage). Limite connue : les données restent sur cet
 // ordinateur. En production, ce serait Supabase Auth et des règles RLS.
@@ -276,6 +276,28 @@ const Store = (() => {
       .sort((a, b) => new Date(a.debut) - new Date(b.debut));
   }
 
+  // ---------- US23 : mon impact (kilos, collectes, badges) ----------
+  const BADGES = [
+    { id: "premiere-collecte", nom: "Première collecte", aide: "S'inscrire à une collecte", ok: (s) => s.collectes >= 1 },
+    { id: "premier-depot", nom: "Premier dépôt", aide: "Déposer une première fois à une borne", ok: (s) => s.depots >= 1 },
+    { id: "5kg", nom: "5 kg ramassés", aide: "Atteindre 5 kg déposés", ok: (s) => s.kg >= 5 },
+    { id: "10kg", nom: "10 kg ramassés", aide: "Atteindre 10 kg déposés", ok: (s) => s.kg >= 10 },
+    { id: "fidele", nom: "Fidèle de la rade", aide: "S'inscrire à 3 collectes", ok: (s) => s.collectes >= 3 }
+  ];
+
+  function monImpact() {
+    if (!compteCourant()) throw new Error("Vous n'êtes pas connecté.");
+    const { nombre, totalKg, depots } = mesDepots();
+    const collectes = mesInscriptions();
+    const stats = { kg: totalKg, depots: nombre, collectes: collectes.length };
+    return {
+      ...stats,
+      dernierDepot: depots.length ? depots[depots.length - 1].date : null,
+      collectesAVenir: collectes.filter((c) => new Date(c.debut) >= new Date()),
+      badges: BADGES.map((b) => ({ id: b.id, nom: b.nom, aide: b.aide, obtenu: b.ok(stats) }))
+    };
+  }
+
   // ---------- EN2 : droit à l'effacement ----------
   // Supprime le compte et tous ses dépôts, puis ferme la session
   function supprimerMonCompte() {
@@ -297,6 +319,6 @@ const Store = (() => {
     inscrire, connecter, deconnecter, compteCourant, revoquerJeton, supprimerMonCompte,
     activerBorne, borneActive, desactiverBorne, identifierParJeton,
     enregistrerDepot, mesDepots,
-    participer, estInscrit, nombreInscrits, mesInscriptions
+    participer, estInscrit, nombreInscrits, mesInscriptions, monImpact
   };
 })();
