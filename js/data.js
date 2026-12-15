@@ -14,7 +14,8 @@ const COLLECTES = [
     debut: "2027-01-09T10:00:00+01:00",
     fin: "2027-01-09T12:00:00+01:00",
     description: "Ramassage sur la laisse de mer à marée descendante.",
-    materiel: "Gants et sacs fournis"
+    materiel: "Gants et sacs fournis",
+    consigne: "On suit la mer qui descend : retour au point de RDV à 11 h 30, avant la remontée."
   },
   {
     id: 2,
@@ -25,7 +26,8 @@ const COLLECTES = [
     debut: "2027-01-16T14:00:00+01:00",
     fin: "2027-01-16T16:00:00+01:00",
     description: "Nettoyage de la grève sous le pont Albert-Louppe.",
-    materiel: "Bottes conseillées"
+    materiel: "Bottes conseillées",
+    consigne: "Grève vaseuse sous le pont : bottes obligatoires, on ne s'éloigne pas de la cale."
   },
   {
     id: 3,
@@ -36,7 +38,8 @@ const COLLECTES = [
     debut: "2027-01-23T10:00:00+01:00",
     fin: "2027-01-23T12:30:00+01:00",
     description: "Collecte dans l'anse, beaucoup de plastiques et de cordages.",
-    materiel: "Gants fournis"
+    materiel: "Gants fournis",
+    consigne: "Vase molle au fond de l'anse : on reste sur la zone indiquée par l'organisateur."
   },
   {
     id: 4,
@@ -47,7 +50,8 @@ const COLLECTES = [
     debut: "2027-01-30T10:00:00+01:00",
     fin: "2027-01-30T12:00:00+01:00",
     description: "Ramassage en famille, accessible aux enfants.",
-    materiel: "Sacs fournis"
+    materiel: "Sacs fournis",
+    consigne: "Les enfants restent sous la surveillance d'un adulte, loin des rochers."
   },
   {
     id: 5,
@@ -58,9 +62,12 @@ const COLLECTES = [
     debut: "2027-02-06T09:30:00+01:00",
     fin: "2027-02-06T11:30:00+01:00",
     description: "Collecte des déchets flottants et des quais.",
-    materiel: "Gilet et gants fournis"
+    materiel: "Gilet et gants fournis",
+    consigne: "Gilet de sauvetage obligatoire sur les pontons, pas de ramassage dans l'eau."
   }
 ];
+
+// US18 : « consigne » complète les consignes générales pour ce lieu précis.
 
 // =====================================================================
 // QR03 : points de dépôt pilotes (TD2), positions vérifiées sur OpenStreetMap
@@ -89,4 +96,16 @@ const BORNES = [
     sel: "e20d94cb50f9a669c428603624fcd669",
     hachageCode: "407509318b977b3348e23719a05dbd8ebe36aa9536229666823dd038c8dfc71d"
   }
+];
+
+// =====================================================================
+// US18 : consignes de sécurité, valables pour toutes les collectes
+// =====================================================================
+
+const CONSIGNES_SECURITE = [
+  "Regardez l'heure de la marée et ne vous laissez pas couper la retraite par la mer qui monte.",
+  "Portez des gants et des chaussures fermées, des bottes sur la vase.",
+  "Ne touchez pas aux objets dangereux (seringues, bouteilles de gaz, fusées de détresse, bidons de produits) : signalez-les à l'organisateur.",
+  "Évitez les rochers glissants et restez à portée de vue du groupe.",
+  "Un sac trop lourd se porte à deux. Buvez de l'eau et protégez-vous du soleil."
 ];

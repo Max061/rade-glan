@@ -1,5 +1,6 @@
 // =====================================================================
-// Rade Glan - Carte (US01, MAP01), fiche d'une collecte (US02) et points de dépôt (QR03)
+// Rade Glan - Carte (US01, MAP01), fiche d'une collecte (US02), points de dépôt (QR03)
+// et consignes de sécurité (US18)
 // =====================================================================
 
 // Centre et zoom qui cadrent la rade, de Plouzané à Plougastel-Daoulas
@@ -89,7 +90,22 @@ function ouvrirFiche(c) {
   document.getElementById("fiche-ou").textContent = `${c.lieu}, ${c.commune}`;
   document.getElementById("fiche-materiel").textContent = c.materiel || "Non précisé";
   document.getElementById("fiche-description").textContent = c.description || "";
+  afficherConsignes(c);
   fiche.hidden = false;
+}
+
+// ---------- US18 : consignes de sécurité ----------
+// Consignes générales, plus une consigne propre au lieu quand il y en a une
+function afficherConsignes(c) {
+  const consigneLieu = document.getElementById("fiche-consigne");
+  consigneLieu.textContent = c.consigne || "";
+  consigneLieu.hidden = !c.consigne;
+  const liste = document.getElementById("fiche-consignes");
+  liste.replaceChildren(...CONSIGNES_SECURITE.map((texte) => {
+    const li = document.createElement("li");
+    li.textContent = texte;
+    return li;
+  }));
 }
 
 function fermerFiche() {
