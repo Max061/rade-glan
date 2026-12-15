@@ -622,3 +622,169 @@ main {
 
 .lien-collecte:hover { border-color: var(--ocean); }
 .lien-collecte span { font-size: 0.85rem; color: #555; }
+
+/* =====================================================================
+   UX01 : interface moderne et fluide (retour d'Ecosea au sprint 2)
+   ===================================================================== */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.bouton { border-radius: 999px; padding: 9px 18px; }
+.formulaire input, .formulaire select { border-radius: 10px; }
+.dialogue { border-radius: 16px; }
+
+/* Fiche : une icône par information, ouverture par la droite sur ordinateur */
+.fiche-infos { margin: 0 0 4px; padding: 0; list-style: none; }
+
+.fiche-infos li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 8px 0;
+  line-height: 1.35;
+}
+
+.fiche-infos .icone { margin-top: 1px; color: var(--ocean); }
+
+@media (min-width: 768px) {
+  .fiche {
+    border-left: none;
+    border-radius: 16px 0 0 16px;
+    box-shadow: -6px 0 24px rgba(11, 37, 69, 0.18);
+  }
+  .fiche:not([hidden]) { animation: glissement-droite 0.28s cubic-bezier(.2, .8, .2, 1); }
+}
+
+@media (max-width: 767px) {
+  .fiche { border-top: none; border-radius: 16px 16px 0 0; }
+}
+
+@keyframes glissement-droite {
+  from { opacity: 0; transform: translateX(40px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Repères des collectes */
+.icone-collecte svg {
+  transform-origin: 50% 100%;
+  transition: transform 0.18s ease;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
+}
+
+.icone-collecte:hover svg { transform: scale(1.12); }
+.icone-collecte.actif svg { transform: scale(1.25); }
+.icone-collecte.actif svg path:first-child { fill: var(--marine); }
+
+.leaflet-tooltip {
+  padding: 6px 10px;
+  border: none;
+  border-radius: 8px;
+  background: var(--marine);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.leaflet-tooltip-top::before { border-top-color: var(--marine); }
+
+/* Contrôles de la carte arrondis */
+.leaflet-bar, .leaflet-control-layers {
+  border: none !important;
+  border-radius: 12px !important;
+  overflow: hidden;
+  box-shadow: 0 4px 14px rgba(11, 37, 69, 0.2) !important;
+}
+
+.leaflet-control-layers-expanded { padding: 8px 12px; }
+
+.bouton-recentrer {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  color: var(--marine) !important;
+}
+
+/* Bandeau : bouton qui ouvre la liste des collectes à venir */
+button.bandeau {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: box-shadow 0.2s, transform 0.1s;
+}
+
+button.bandeau:hover { box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3); }
+.bandeau .chevron { width: 16px; height: 16px; transition: transform 0.2s; }
+.bandeau[aria-expanded="true"] .chevron { transform: rotate(180deg); }
+
+.liste-a-venir {
+  position: absolute;
+  bottom: 64px;
+  left: 50%;
+  z-index: 1000;
+  width: min(360px, calc(100% - 32px));
+  max-height: 50%;
+  overflow-y: auto;
+  padding: 6px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 10px 30px rgba(11, 37, 69, 0.3);
+  transform: translateX(-50%);
+  animation: apparition-liste 0.2s ease-out;
+}
+
+.liste-a-venir[hidden] { display: none; }
+
+@keyframes apparition-liste {
+  from { opacity: 0; transform: translate(-50%, 10px); }
+  to { opacity: 1; transform: translateX(-50%); }
+}
+
+.element-a-venir {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 10px 12px;
+  border: none;
+  border-radius: 10px;
+  background: none;
+  font: inherit;
+  text-align: left;
+  color: var(--marine);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.element-a-venir:hover { background: #eef4f9; }
+.element-a-venir span { font-size: 0.85rem; color: #555; }
+
+/* Notifications */
+.notification {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 3000;
+  max-width: calc(100% - 32px);
+  padding: 12px 18px;
+  border-radius: 12px;
+  background: var(--marine);
+  color: #fff;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 20px);
+  transition: opacity 0.25s, transform 0.25s;
+}
+
+.notification.visible { opacity: 1; transform: translate(-50%, 0); }
+.notification.ok { border-left: 4px solid #2e9e5b; }
+.notification.erreur { border-left: 4px solid #b42318; }
