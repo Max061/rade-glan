@@ -1,5 +1,5 @@
 // =====================================================================
-// Rade Glan - Carte de la rade (US01, Raphaël)
+// Rade Glan - Carte de la rade (US01) et fiche d'une collecte (US02)
 // =====================================================================
 
 // Centre et zoom qui cadrent la rade, de Plouzané à Plougastel-Daoulas
@@ -24,14 +24,39 @@ function formaterDate(iso) {
   });
 }
 
-// US01 : uniquement les collectes à venir, triées par date
+function formaterHeure(iso) {
+  return new Date(iso).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+}
+
+// ---------- US02 : fiche d'une collecte ----------
+const fiche = document.getElementById("fiche");
+
+function ouvrirFiche(c) {
+  // textContent partout : aucune donnée n'est interprétée comme du HTML
+  document.getElementById("fiche-titre").textContent = c.titre;
+  document.getElementById("fiche-quand").textContent =
+    `${formaterDate(c.debut)}, jusqu'à ${formaterHeure(c.fin)}`;
+  document.getElementById("fiche-ou").textContent = `${c.lieu}, ${c.commune}`;
+  document.getElementById("fiche-materiel").textContent = c.materiel || "Non précisé";
+  document.getElementById("fiche-description").textContent = c.description || "";
+  fiche.hidden = false;
+}
+
+function fermerFiche() {
+  fiche.hidden = true;
+}
+
+document.getElementById("fiche-fermer").addEventListener("click", fermerFiche);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") fermerFiche(); });
+carte.on("click", fermerFiche); // clic sur la carte, hors d'un point
+
+// ---------- US01 : collectes à venir, triées par date ----------
 const maintenant = new Date();
 const aVenir = COLLECTES
   .filter((c) => new Date(c.debut) >= maintenant)
   .sort((a, b) => new Date(a.debut) - new Date(b.debut));
 
 aVenir.forEach((c) => {
-  // On construit la bulle avec textContent : pas d'injection HTML possible
   const bulle = document.createElement("div");
   const titre = document.createElement("div");
   titre.className = "popup-titre";
@@ -47,8 +72,12 @@ aVenir.forEach((c) => {
     color: "#0b2545",
     fillColor: "#1d70a2",
     fillOpacity: 0.9,
-    weight: 2
-  }).bindPopup(bulle).addTo(carte);
+    weight: 2,
+    bubblingMouseEvents: false // sinon le clic remonte à la carte et ferme la fiche
+  })
+    .bindPopup(bulle)
+    .on("click", () => ouvrirFiche(c))
+    .addTo(carte);
 });
 
 document.getElementById("bandeau").textContent =
