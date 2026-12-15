@@ -14,6 +14,8 @@
   <header class="entete">
     <h1>Rade Glan</h1>
     <p class="slogan">Chaque marée, une rade plus propre</p>
+    <!-- US05 : bouton de connexion ou accès à « Mon compte » -->
+    <div id="compte-zone" class="compte-zone"></div>
   </header>
 
   <main>
@@ -32,10 +34,62 @@
     </aside>
   </main>
 
-  <!-- Ordre important : Leaflet, puis les données, puis la carte -->
+  <!-- US05 : connexion, inscription et « Mon compte » -->
+  <dialog id="dialogue-compte" class="dialogue">
+    <button id="dialogue-fermer" class="fiche-fermer" type="button" aria-label="Fermer">×</button>
+
+    <section id="vue-connexion">
+      <h2>Se connecter</h2>
+      <form id="form-connexion" class="formulaire">
+        <label>Email
+          <input type="email" name="email" required autocomplete="username">
+        </label>
+        <label>Mot de passe
+          <input type="password" name="motDePasse" required autocomplete="current-password">
+        </label>
+        <p class="message" role="alert"></p>
+        <button type="submit" class="bouton">Se connecter</button>
+      </form>
+      <p class="bascule">Pas encore de compte ?
+        <button type="button" class="lien" data-vue="vue-inscription">Créer un compte</button>
+      </p>
+    </section>
+
+    <section id="vue-inscription" hidden>
+      <h2>Créer un compte</h2>
+      <form id="form-inscription" class="formulaire">
+        <label>Prénom
+          <input name="prenom" required maxlength="40" autocomplete="given-name">
+        </label>
+        <label>Email
+          <input type="email" name="email" required autocomplete="email">
+        </label>
+        <label>Mot de passe (8 caractères minimum)
+          <input type="password" name="motDePasse" required minlength="8" autocomplete="new-password">
+        </label>
+        <p class="message" role="alert"></p>
+        <button type="submit" class="bouton">Créer mon compte</button>
+      </form>
+      <p class="bascule">Déjà inscrit ?
+        <button type="button" class="lien" data-vue="vue-connexion">Se connecter</button>
+      </p>
+    </section>
+
+    <section id="vue-compte" hidden>
+      <h2>Mon compte</h2>
+      <p class="fiche-ligne"><span class="fiche-label">Prénom</span> <span id="compte-prenom"></span></p>
+      <p class="fiche-ligne"><span class="fiche-label">Email</span> <span id="compte-email"></span></p>
+
+      <button id="deconnexion" type="button" class="bouton secondaire">Se déconnecter</button>
+    </section>
+  </dialog>
+
+  <!-- Ordre important : librairies, puis les données, puis la carte et le compte -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
           integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
   <script src="js/carte.js"></script>
+  <script src="js/compte.js"></script>
 </body>
 </html>
