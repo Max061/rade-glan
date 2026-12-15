@@ -1,0 +1,135 @@
+// =====================================================================
+// Rade Glan - Comptes simulés (US05)
+// Simule la base de données et l'authentification dans le stockage du
+// navigateur (localStorage). Limite connue : les données restent sur cet
+// ordinateur. En production, ce serait Supabase Auth et des règles RLS.
+// =====================================================================
+
+const Store = (() => {
+  const CLE_COMPTES = "radeglan.comptes";
+  const CLE_SESSION = "radeglan.session";
+  const ITERATIONS = 600000;      // PBKDF2-SHA256, valeur recommandée par l'OWASP
+  const ESSAIS_MAX = 5;           // limite d'essais de connexion...
+  const BLOCAGE_MS = 30000;       // ...puis 30 secondes d'attente
+
+  let echecs = 0;
+  let bloqueJusqua = 0;
+
+  // ---------- Outils ----------
+  const enHex = (octets) =>
+    [...new Uint8Array(octets)].map((b) => b.toString(16).padStart(2, "0")).join("");
+
+  function aleatoire(nbOctets) {
+    const octets = new Uint8Array(nbOctets);
+    crypto.getRandomValues(octets);
+    return enHex(octets);
+  }
+
+  async function hacher(motDePasse, sel) {
+    const cle = await crypto.subtle.importKey(
+      "raw", new TextEncoder().encode(motDePasse), "PBKDF2", false, ["deriveBits"]
+    );
+    const bits = await crypto.subtle.deriveBits(
+      { name: "PBKDF2", salt: new TextEncoder().encode(sel), iterations: ITERATIONS, hash: "SHA-256" },
+      cle, 256
+    );
+    return enHex(bits);
+  }
+
+  // Comparaison en temps constant, pour ne rien laisser deviner par la durée
+  function egaux(a, b) {
+    if (a.length !== b.length) return false;
+    let diff = 0;
+    for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+    return diff === 0;
+  }
+
+  const normaliser = (email) => String(email || "").trim().toLowerCase();
+
+  function lireComptes() {
+    try {
+      return JSON.parse(localStorage.getItem(CLE_COMPTES)) || [];
+    } catch {
+      return [];
+    }
+  }
+
+  function ecrireComptes(comptes) {
+    localStorage.setItem(CLE_COMPTES, JSON.stringify(comptes));
+  }
+
+  // On ne renvoie jamais le hachage ni le sel à l'interface
+  function versPublic(c) {
+    return { id: c.id, prenom: c.prenom, email: c.email, creeLe: c.creeLe };
+  }
+
+  // ---------- US05 : inscription ----------
+  async function inscrire({ prenom, email, motDePasse }) {
+    prenom = String(prenom || "").trim();
+    email = normaliser(email);
+    if (prenom.length < 1 || prenom.length > 40) throw new Error("Le prénom doit faire entre 1 et 40 caractères.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("L'adresse email n'est pas valide.");
+    if (String(motDePasse || "").length < 8) throw new Error("Le mot de passe doit faire au moins 8 caractères.");
+
+    const comptes = lireComptes();
+    // Message neutre : on ne confirme pas qu'une adresse est déjà inscrite (pas d'énumération)
+    if (comptes.some((c) => c.email === email)) {
+      throw new Error("Le compte n'a pas pu être créé. Si vous avez déjà un compte, connectez-vous.");
+    }
+
+    const sel = aleatoire(16);
+    const compte = {
+      id: aleatoire(8),
+      prenom,
+      email,
+      sel,
+      hachage: await hacher(motDePasse, sel),
+      creeLe: new Date().toISOString()
+    };
+    comptes.push(compte);
+    ecrireComptes(comptes);
+    localStorage.setItem(CLE_SESSION, compte.id);
+    return versPublic(compte);
+  }
+
+  // ---------- US05 : connexion ----------
+  async function connecter(email, motDePasse) {
+    const maintenant = Date.now();
+    if (maintenant < bloqueJusqua) {
+      const secondes = Math.ceil((bloqueJusqua - maintenant) / 1000);
+      throw new Error(`Trop d'essais. Réessayez dans ${secondes} s.`);
+    }
+
+    email = normaliser(email);
+    const compte = lireComptes().find((c) => c.email === email);
+    // On calcule un hachage même si le compte n'existe pas, pour un temps de réponse identique
+    const hachage = await hacher(String(motDePasse || ""), compte ? compte.sel : "sel-factice");
+
+    if (!compte || !egaux(hachage, compte.hachage)) {
+      echecs += 1;
+      if (echecs >= ESSAIS_MAX) {
+        echecs = 0;
+        bloqueJusqua = Date.now() + BLOCAGE_MS;
+      }
+      throw new Error("Email ou mot de passe incorrect.");
+    }
+
+    echecs = 0;
+    localStorage.setItem(CLE_SESSION, compte.id);
+    return versPublic(compte);
+  }
+
+  function deconnecter() {
+    localStorage.removeItem(CLE_SESSION);
+  }
+
+  function compteCourant() {
+    const id = localStorage.getItem(CLE_SESSION);
+    if (!id) return null;
+    const comptes = lireComptes();
+    const compte = comptes.find((c) => c.id === id);
+    return compte ? versPublic(compte) : null;
+  }
+
+  return { inscrire, connecter, deconnecter, compteCourant };
+})();
