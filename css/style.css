@@ -519,3 +519,28 @@ main {
   font: 700 13px/1 system-ui, sans-serif;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
 }
+
+/* US08 : inscription à une collecte */
+.fiche-participation {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin-top: 16px;
+}
+
+.fiche-inscrits { font-size: 0.88rem; color: #555; }
+
+#fiche-participer.inscrit,
+#fiche-participer.inscrit:disabled {
+  background: #2e9e5b;
+  opacity: 1;
+  cursor: default;
+}
+
+.fiche-participation-message {
+  min-height: 1.2em;
+  margin: 6px 0 0;
+  font-size: 0.88rem;
+  color: #1b5e3b;
+}
