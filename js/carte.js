@@ -1,5 +1,5 @@
 // =====================================================================
-// Rade Glan - Carte de la rade (US01) et fiche d'une collecte (US02)
+// Rade Glan - Carte (US01, MAP01) et fiche d'une collecte (US02)
 // =====================================================================
 
 // Centre et zoom qui cadrent la rade, de Plouzané à Plougastel-Daoulas
@@ -8,14 +8,60 @@ const ZOOM_RADE = 11;
 
 const carte = L.map("carte").setView(CENTRE_RADE, ZOOM_RADE);
 
-// Fond de carte Esri World Street Map (Internet nécessaire).
-// Ouverte en double-clic (file://), la page n'envoie pas de référent web :
+// ---------- Fonds de carte (US01, MAP01) ----------
+// Tuiles Esri : ouverte en double-clic (file://), la page n'envoie pas de référent web ;
 // les tuiles OpenStreetMap et CARTO sont alors refusées, celles d'Esri sont acceptées.
-// Esri fournit aussi la vue satellite prévue en MAP01 (sprint 2).
-L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
-  maxZoom: 18,
-  attribution: 'Tuiles &copy; Esri, sources : Esri, HERE, Garmin, &copy; contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-}).addTo(carte);
+const ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services/";
+const ATTRIBUTION_PLAN = 'Tuiles &copy; Esri, sources : Esri, HERE, Garmin, &copy; contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
+const ATTRIBUTION_SATELLITE = "Imagerie &copy; Esri, Maxar, Earthstar Geographics";
+
+const fondPlan = L.tileLayer(ESRI + "World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
+  maxZoom: 18, attribution: ATTRIBUTION_PLAN
+});
+const fondSatellite = L.tileLayer(ESRI + "World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+  maxZoom: 18, attribution: ATTRIBUTION_SATELLITE
+});
+// Hybride = imagerie satellite + noms de lieux par-dessus
+const fondHybride = L.layerGroup([
+  L.tileLayer(ESRI + "World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+    maxZoom: 18, attribution: ATTRIBUTION_SATELLITE
+  }),
+  L.tileLayer(ESRI + "Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}", {
+    maxZoom: 18
+  })
+]);
+
+fondPlan.addTo(carte);
+
+// MAP01 : sélecteur de fond (le zoom + / - et la molette sont fournis par Leaflet)
+L.control.layers(
+  { "Plan": fondPlan, "Satellite": fondSatellite, "Hybride": fondHybride },
+  null,
+  { position: "topright", collapsed: false }
+).addTo(carte);
+
+// MAP01 : bouton pour se recentrer sur la rade en un clic
+const BoutonRecentrer = L.Control.extend({
+  options: { position: "topleft" },
+  onAdd() {
+    const conteneur = L.DomUtil.create("div", "leaflet-bar");
+    const bouton = L.DomUtil.create("a", "bouton-recentrer", conteneur);
+    bouton.href = "#";
+    bouton.title = "Recentrer sur la rade";
+    bouton.setAttribute("role", "button");
+    bouton.setAttribute("aria-label", "Recentrer sur la rade");
+    bouton.textContent = "◎";
+    bouton.style.fontSize = "1.2rem";
+    bouton.style.color = "#0b2545";
+    L.DomEvent.disableClickPropagation(conteneur);
+    L.DomEvent.on(bouton, "click", (e) => {
+      L.DomEvent.preventDefault(e);
+      carte.setView(CENTRE_RADE, ZOOM_RADE);
+    });
+    return conteneur;
+  }
+});
+new BoutonRecentrer().addTo(carte);
 
 function formaterDate(iso) {
   return new Date(iso).toLocaleString("fr-FR", {
