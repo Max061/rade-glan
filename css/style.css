@@ -230,6 +230,7 @@ main {
   color: #b42318;
 }
 
+#qr-message { color: var(--ocean); }
 
 .bascule {
   margin: 16px 0 0;
@@ -238,3 +239,23 @@ main {
 
 #deconnexion { margin-top: 20px; }
 
+/* QR02 : QR code personnel */
+.aide {
+  margin: 0 0 10px;
+  font-size: 0.85rem;
+  color: #555;
+}
+
+#qr-canvas {
+  display: block;
+  width: 200px;
+  height: 200px;
+  margin: 0 auto 8px;
+  image-rendering: pixelated;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
