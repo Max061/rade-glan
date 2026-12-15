@@ -156,13 +156,42 @@ document.getElementById("scan-image").addEventListener("change", async (e) => {
     return;
   }
   await arreterCamera();
-  try {
-    const texte = await obtenirLecteur().scanFile(fichier, false);
-    traiterLecture(texte);
-  } catch {
-    afficherMessage("Aucun QR code lisible sur cette image.", "erreur");
-  }
+  const texte = await lireImage(fichier);
+  if (texte) traiterLecture(texte);
+  else afficherMessage("Aucun QR code lisible sur cette image.", "erreur");
 });
+
+// Correction après la revue du sprint 3 : environ 1 image sur 20 n'était pas lue du
+// premier coup. Si la lecture échoue, on réessaie avec l'image réduite puis agrandie.
+async function lireImage(fichier) {
+  const lecteur = obtenirLecteur();
+  try {
+    return await lecteur.scanFile(fichier, false);
+  } catch {
+    // on passe aux essais redimensionnés
+  }
+  let image;
+  try {
+    image = await createImageBitmap(fichier);
+  } catch {
+    return null;
+  }
+  for (const echelle of [0.5, 2]) {
+    const toile = document.createElement("canvas");
+    toile.width = Math.round(image.width * echelle);
+    toile.height = Math.round(image.height * echelle);
+    const ctx = toile.getContext("2d");
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(image, 0, 0, toile.width, toile.height);
+    const blob = await new Promise((ok) => toile.toBlob(ok, "image/png"));
+    try {
+      return await lecteur.scanFile(new File([blob], "qr.png", { type: "image/png" }), false);
+    } catch {
+      // essai suivant
+    }
+  }
+  return null;
+}
 
 document.getElementById("form-jeton").addEventListener("submit", (e) => {
   e.preventDefault();
