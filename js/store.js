@@ -1,5 +1,5 @@
 // =====================================================================
-// Rade Glan - Comptes simulés (US05), jeton du QR code (QR02) et RGPD (EN2)
+// Rade Glan - Comptes simulés (US05), QR code (QR02), RGPD (EN2) et bornes (QR01)
 // Simule la base de données et l'authentification dans le stockage du
 // navigateur (localStorage). Limite connue : les données restent sur cet
 // ordinateur. En production, ce serait Supabase Auth et des règles RLS.
@@ -156,6 +156,43 @@ const Store = (() => {
     return versPublic(compte);
   }
 
+  // ---------- QR01 : activation d'une borne ----------
+  // Seule une borne activée avec son propre code peut identifier un bénévole
+  const CLE_BORNE = "radeglan.borne";
+
+  async function activerBorne(idBorne, code) {
+    const borne = BORNES.find((b) => b.id === idBorne);
+    const hachage = await hacher(String(code || ""), borne ? borne.sel : "sel-factice");
+    if (!borne || !egaux(hachage, borne.hachageCode)) throw new Error("Code de borne incorrect.");
+    localStorage.setItem(CLE_BORNE, borne.id);
+    return { id: borne.id, nom: borne.nom };
+  }
+
+  function borneActive() {
+    const borne = BORNES.find((b) => b.id === localStorage.getItem(CLE_BORNE));
+    return borne ? { id: borne.id, nom: borne.nom } : null;
+  }
+
+  function desactiverBorne() {
+    localStorage.removeItem(CLE_BORNE);
+  }
+
+  // Le QR code contient « RADEGLAN: » suivi d'un jeton de 32 caractères hexadécimaux
+  function lireJeton(texte) {
+    const t = String(texte || "").replace(/\s+/g, "");
+    const jeton = t.startsWith("RADEGLAN:") ? t.slice(9) : t;
+    return /^[0-9a-f]{32}$/i.test(jeton) ? jeton.toLowerCase() : null;
+  }
+
+  // QR01 : la borne retrouve le bénévole et ne reçoit que son prénom
+  function identifierParJeton(texte) {
+    if (!borneActive()) throw new Error("Aucune borne n'est activée.");
+    const jeton = lireJeton(texte);
+    const compte = jeton && lireComptes().find((c) => c.jeton === jeton);
+    if (!compte) throw new Error("QR code inconnu ou révoqué.");
+    return { prenom: compte.prenom };
+  }
+
   // ---------- EN2 : droit à l'effacement ----------
   // Supprime le compte et tous ses dépôts, puis ferme la session
   function supprimerMonCompte() {
@@ -171,5 +208,8 @@ const Store = (() => {
     localStorage.removeItem(CLE_SESSION);
   }
 
-  return { inscrire, connecter, deconnecter, compteCourant, revoquerJeton, supprimerMonCompte };
+  return {
+    inscrire, connecter, deconnecter, compteCourant, revoquerJeton, supprimerMonCompte,
+    activerBorne, borneActive, desactiverBorne, identifierParJeton
+  };
 })();

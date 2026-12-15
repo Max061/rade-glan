@@ -1,0 +1,142 @@
+// =====================================================================
+// Rade Glan - Mode borne (QR01)
+// La tablette du point de dépôt lit le QR code du bénévole par la caméra,
+// depuis une image, ou par saisie du code, puis affiche son prénom.
+// =====================================================================
+
+const dialogueBorne = document.getElementById("dialogue-borne");
+const sectionActivation = document.getElementById("borne-activation");
+const sectionScan = document.getElementById("borne-scan");
+const messageBorne = document.getElementById("borne-message");
+
+let lecteur = null;            // instance Html5Qrcode, créée à la demande
+let cameraActive = false;
+
+function afficherMessage(texte, type) {
+  messageBorne.textContent = texte;
+  messageBorne.className = "borne-message" + (type ? " " + type : "");
+}
+
+function majBorne() {
+  const borne = Store.borneActive();
+  sectionActivation.hidden = Boolean(borne);
+  sectionScan.hidden = !borne;
+  if (borne) document.getElementById("borne-nom").textContent = borne.nom;
+  afficherMessage("");
+}
+
+// ---------- Activation ----------
+const choix = document.getElementById("borne-choix");
+BORNES.forEach((b) => {
+  const option = document.createElement("option");
+  option.value = b.id;
+  option.textContent = b.nom;
+  choix.append(option);
+});
+
+const formBorne = document.getElementById("form-borne");
+formBorne.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const message = formBorne.querySelector(".message");
+  const bouton = formBorne.querySelector("button[type=submit]");
+  message.textContent = "";
+  bouton.disabled = true;
+  try {
+    const d = new FormData(formBorne);
+    await Store.activerBorne(d.get("borne"), d.get("code"));
+    formBorne.reset();
+    majBorne();
+  } catch (err) {
+    message.textContent = err.message;
+  } finally {
+    bouton.disabled = false;
+  }
+});
+
+document.getElementById("borne-desactiver").addEventListener("click", async () => {
+  await arreterCamera();
+  Store.desactiverBorne();
+  majBorne();
+});
+
+// ---------- Lecture du QR code ----------
+// Appelée quel que soit le moyen de lecture (caméra, image, saisie)
+async function traiterLecture(texte) {
+  await arreterCamera();
+  try {
+    const { prenom } = Store.identifierParJeton(texte);
+    apresIdentification(texte, prenom);
+  } catch (err) {
+    afficherMessage(err.message, "erreur");
+  }
+}
+
+// Ce que la borne fait une fois le bénévole reconnu
+function apresIdentification(texte, prenom) {
+  afficherMessage(`Bonjour ${prenom} ! Vous êtes bien identifié.`, "ok");
+}
+
+function obtenirLecteur() {
+  if (!lecteur) lecteur = new Html5Qrcode("lecteur");
+  return lecteur;
+}
+
+async function arreterCamera() {
+  if (lecteur && cameraActive) {
+    try { await lecteur.stop(); } catch { /* déjà arrêtée */ }
+    try { lecteur.clear(); } catch { /* rien à effacer */ }
+  }
+  cameraActive = false;
+}
+
+document.getElementById("scan-camera").addEventListener("click", async () => {
+  if (typeof Html5Qrcode === "undefined") {
+    afficherMessage("Le lecteur de QR code n'a pas pu se charger (Internet nécessaire).", "erreur");
+    return;
+  }
+  if (cameraActive) return;
+  afficherMessage("Présentez votre QR code devant la caméra.");
+  try {
+    await obtenirLecteur().start(
+      { facingMode: "environment" },
+      { fps: 10, qrbox: 220 },
+      (texte) => traiterLecture(texte)
+    );
+    cameraActive = true;
+  } catch {
+    afficherMessage("Caméra indisponible : utilisez « Lire une image » ou saisissez le code.", "erreur");
+  }
+});
+
+document.getElementById("scan-image").addEventListener("change", async (e) => {
+  const fichier = e.target.files[0];
+  e.target.value = "";
+  if (!fichier) return;
+  if (typeof Html5Qrcode === "undefined") {
+    afficherMessage("Le lecteur de QR code n'a pas pu se charger (Internet nécessaire).", "erreur");
+    return;
+  }
+  await arreterCamera();
+  try {
+    const texte = await obtenirLecteur().scanFile(fichier, false);
+    traiterLecture(texte);
+  } catch {
+    afficherMessage("Aucun QR code lisible sur cette image.", "erreur");
+  }
+});
+
+document.getElementById("form-jeton").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const champ = e.target.elements.jeton;
+  traiterLecture(champ.value);
+  champ.value = "";
+});
+
+// ---------- Ouverture et fermeture ----------
+document.getElementById("btn-borne").addEventListener("click", () => {
+  majBorne();
+  dialogueBorne.showModal();
+});
+
+document.getElementById("borne-fermer").addEventListener("click", () => dialogueBorne.close());
+dialogueBorne.addEventListener("close", arreterCamera);

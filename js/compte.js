@@ -98,6 +98,10 @@ function remplirMonCompte(compte) {
 // ---------- QR02 : QR code personnel ----------
 // Le QR code ne contient qu'un jeton aléatoire, jamais le nom ni l'email
 function dessinerQR(jeton) {
+  // QR01 : code de secours affiché sous le QR code, par groupes de 4 caractères
+  const zoneCode = document.getElementById("qr-code-texte");
+  if (zoneCode) zoneCode.textContent = jeton.match(/.{1,4}/g).join(" ");
+
   const qr = qrcode(0, "H");          // taille automatique, correction d'erreur maximale
   qr.addData("RADEGLAN:" + jeton);
   qr.make();
